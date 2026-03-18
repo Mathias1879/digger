@@ -4,7 +4,7 @@ setup() {
     PROJECT_ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
     export PROJECT_ROOT
     export HOME="$BATS_TEST_TMPDIR/home"
-    mkdir -p "$HOME/.config/mole"
+    mkdir -p "$HOME/.config/digger"
 }
 
 
@@ -113,8 +113,8 @@ EOF
     run /usr/bin/perl -e 'alarm 8; exec @ARGV' env FAKE_CMD="$fake_cmd" bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/timeout.sh"
-MO_TIMEOUT_BIN=""
-MO_TIMEOUT_PERL_BIN="${MO_TIMEOUT_PERL_BIN:-$(command -v perl)}"
+DIG_TIMEOUT_BIN=""
+DIG_TIMEOUT_PERL_BIN="${DIG_TIMEOUT_PERL_BIN:-$(command -v perl)}"
 SECONDS=0
 set +e
 run_with_timeout 1 "$FAKE_CMD"

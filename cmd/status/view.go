@@ -32,7 +32,7 @@ const (
 	iconProcs   = "❊"
 )
 
-// Mole body frames (facing right).
+// Digger body frames (facing right).
 var moleBody = [][]string{
 	{
 		`     /\_/\`,
@@ -60,7 +60,7 @@ var moleBody = [][]string{
 	},
 }
 
-// Mirror mole body frames (facing left).
+// Mirror digger body frames (facing left).
 var moleBodyMirror = [][]string{
 	{
 		`    /\_/\`,
@@ -88,8 +88,8 @@ var moleBodyMirror = [][]string{
 	},
 }
 
-// getMoleFrame renders the animated mole.
-func getMoleFrame(animFrame int, termWidth int) string {
+// getDiggerFrame renders the animated digger.
+func getDiggerFrame(animFrame int, termWidth int) string {
 	moleWidth := 15
 	maxPos := max(termWidth-moleWidth, 0)
 
@@ -201,22 +201,22 @@ func renderHeader(m MetricsSnapshot, errMsg string, animFrame int, termWidth int
 		}
 	}
 
-	// Show cat unless hidden - render mole centered below header
-	var mole string
+	// Show cat unless hidden - render digger centered below header
+	var digger string
 	if !catHidden {
-		mole = getMoleFrame(animFrame, termWidth)
+		digger = getDiggerFrame(animFrame, termWidth)
 	}
 
 	if errMsg != "" {
-		if mole == "" {
+		if digger == "" {
 			return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", dangerStyle.Render("ERROR: "+errMsg)), ""
 		}
-		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", mole, dangerStyle.Render("ERROR: "+errMsg)), ""
+		return lipgloss.JoinVertical(lipgloss.Left, headerLine, "", digger, dangerStyle.Render("ERROR: "+errMsg)), ""
 	}
-	if mole == "" {
+	if digger == "" {
 		return headerLine, ""
 	}
-	return headerLine, mole
+	return headerLine, digger
 }
 
 func getScoreStyle(score int) lipgloss.Style {

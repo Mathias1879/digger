@@ -1,33 +1,33 @@
 #!/bin/bash
-# Mole - File Operations
+# Digger - File Operations
 # Safe file and directory manipulation with validation
 
 set -euo pipefail
 
 # Prevent multiple sourcing
-if [[ -n "${MOLE_FILE_OPS_LOADED:-}" ]]; then
+if [[ -n "${DIGGER_FILE_OPS_LOADED:-}" ]]; then
     return 0
 fi
-readonly MOLE_FILE_OPS_LOADED=1
+readonly DIGGER_FILE_OPS_LOADED=1
 
 # Error codes for removal operations
-readonly MOLE_ERR_SIP_PROTECTED=10
-readonly MOLE_ERR_AUTH_FAILED=11
-readonly MOLE_ERR_READONLY_FS=12
+readonly DIGGER_ERR_SIP_PROTECTED=10
+readonly DIGGER_ERR_AUTH_FAILED=11
+readonly DIGGER_ERR_READONLY_FS=12
 
 # Ensure dependencies are loaded
-_MOLE_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [[ -z "${MOLE_BASE_LOADED:-}" ]]; then
+_DIGGER_CORE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -z "${DIGGER_BASE_LOADED:-}" ]]; then
     # shellcheck source=lib/core/base.sh
-    source "$_MOLE_CORE_DIR/base.sh"
+    source "$_DIGGER_CORE_DIR/base.sh"
 fi
-if [[ -z "${MOLE_LOG_LOADED:-}" ]]; then
+if [[ -z "${DIGGER_LOG_LOADED:-}" ]]; then
     # shellcheck source=lib/core/log.sh
-    source "$_MOLE_CORE_DIR/log.sh"
+    source "$_DIGGER_CORE_DIR/log.sh"
 fi
-if [[ -z "${MOLE_TIMEOUT_LOADED:-}" ]]; then
+if [[ -z "${DIGGER_TIMEOUT_LOADED:-}" ]]; then
     # shellcheck source=lib/core/timeout.sh
-    source "$_MOLE_CORE_DIR/timeout.sh"
+    source "$_DIGGER_CORE_DIR/timeout.sh"
 fi
 
 # ============================================================================
@@ -168,7 +168,7 @@ validate_path_for_deletion() {
     # Check if path is protected (keychains, system settings, etc)
     if declare -f should_protect_path > /dev/null 2>&1; then
         if should_protect_path "$path"; then
-            if [[ "${MO_DEBUG:-0}" == "1" ]]; then
+            if [[ "${DIG_DEBUG:-0}" == "1" ]]; then
                 log_warning "Path validation: protected path skipped: $path"
             fi
             return 1
@@ -198,8 +198,8 @@ safe_remove() {
     fi
 
     # Dry-run mode: log but don't delete
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        if [[ "${MO_DEBUG:-}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
+        if [[ "${DIG_DEBUG:-}" == "1" ]]; then
             local file_type="file"
             [[ -d "$path" ]] && file_type="directory"
             [[ -L "$path" ]] && file_type="symlink"
@@ -259,19 +259,19 @@ safe_remove() {
 
     if [[ $rm_exit -eq 0 ]]; then
         # Log successful removal
-        log_operation "${MOLE_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "$size_human"
+        log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "$size_human"
         return 0
     else
         # Check if it's a permission error
         if [[ "$error_msg" == *"Permission denied"* ]] || [[ "$error_msg" == *"Operation not permitted"* ]]; then
-            MOLE_PERMISSION_DENIED_COUNT=${MOLE_PERMISSION_DENIED_COUNT:-0}
-            MOLE_PERMISSION_DENIED_COUNT=$((MOLE_PERMISSION_DENIED_COUNT + 1))
-            export MOLE_PERMISSION_DENIED_COUNT
+            DIGGER_PERMISSION_DENIED_COUNT=${DIGGER_PERMISSION_DENIED_COUNT:-0}
+            DIGGER_PERMISSION_DENIED_COUNT=$((DIGGER_PERMISSION_DENIED_COUNT + 1))
+            export DIGGER_PERMISSION_DENIED_COUNT
             debug_log "Permission denied: $path, may need Full Disk Access"
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "permission denied"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "permission denied"
         else
             [[ "$silent" != "true" ]] && log_error "Failed to remove: $path"
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "error"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "error"
         fi
         return 1
     fi
@@ -286,7 +286,7 @@ safe_remove_symlink() {
         return 1
     fi
 
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
         debug_log "[DRY RUN] Would remove symlink: $path"
         return 0
     fi
@@ -299,10 +299,10 @@ safe_remove_symlink() {
     fi
 
     if [[ $rm_exit -eq 0 ]]; then
-        log_operation "${MOLE_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "symlink"
+        log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "symlink"
         return 0
     else
-        log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "symlink removal failed"
+        log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "symlink removal failed"
         return 1
     fi
 }
@@ -325,8 +325,8 @@ safe_sudo_remove() {
         return 1
     fi
 
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
-        if [[ "${MO_DEBUG:-}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
+        if [[ "${DIG_DEBUG:-}" == "1" ]]; then
             local file_type="file"
             [[ -d "$path" ]] && file_type="directory"
 
@@ -377,26 +377,26 @@ safe_sudo_remove() {
     output=$(sudo rm -rf "$path" 2>&1) || ret=$? # safe_remove
 
     if [[ $ret -eq 0 ]]; then
-        log_operation "${MOLE_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "$size_human"
+        log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "REMOVED" "$path" "$size_human"
         return 0
     fi
 
     case "$output" in
         *"Operation not permitted"*)
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sip/mdm protected"
-            return "$MOLE_ERR_SIP_PROTECTED"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sip/mdm protected"
+            return "$DIGGER_ERR_SIP_PROTECTED"
             ;;
         *"Read-only file system"*)
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "readonly filesystem"
-            return "$MOLE_ERR_READONLY_FS"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "readonly filesystem"
+            return "$DIGGER_ERR_READONLY_FS"
             ;;
         *"Sorry, try again"* | *"incorrect passphrase"* | *"incorrect credentials"*)
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "auth failed"
-            return "$MOLE_ERR_AUTH_FAILED"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "auth failed"
+            return "$DIGGER_ERR_AUTH_FAILED"
             ;;
         *)
             log_error "Failed to remove, sudo: $path"
-            log_operation "${MOLE_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sudo error"
+            log_operation "${DIGGER_CURRENT_COMMAND:-clean}" "FAILED" "$path" "sudo error"
             return 1
             ;;
     esac
@@ -525,7 +525,7 @@ get_path_size_kb() {
     if [[ "$size" =~ ^[0-9]+$ ]]; then
         echo "$size"
     else
-        [[ "${MO_DEBUG:-}" == "1" ]] && debug_log "get_path_size_kb: Failed to get size for $path (returned: $size)"
+        [[ "${DIG_DEBUG:-}" == "1" ]] && debug_log "get_path_size_kb: Failed to get size for $path (returned: $size)"
         echo "0"
     fi
 }
@@ -555,18 +555,18 @@ diagnose_removal_failure() {
     local touchid_file="/etc/pam.d/sudo"
 
     case "$exit_code" in
-        "$MOLE_ERR_SIP_PROTECTED")
+        "$DIGGER_ERR_SIP_PROTECTED")
             reason="protected by macOS (SIP/MDM)"
             ;;
-        "$MOLE_ERR_AUTH_FAILED")
+        "$DIGGER_ERR_AUTH_FAILED")
             reason="authentication failed"
             if [[ -f "$touchid_file" ]] && grep -q "pam_tid.so" "$touchid_file" 2> /dev/null; then
                 suggestion="Check your credentials or restart Terminal"
             else
-                suggestion="Try 'mole touchid' to enable fingerprint auth"
+                suggestion="Try 'digger touchid' to enable fingerprint auth"
             fi
             ;;
-        "$MOLE_ERR_READONLY_FS")
+        "$DIGGER_ERR_READONLY_FS")
             reason="filesystem is read-only"
             suggestion="Check if disk needs repair"
             ;;
@@ -575,7 +575,7 @@ diagnose_removal_failure() {
             if [[ -f "$touchid_file" ]] && grep -q "pam_tid.so" "$touchid_file" 2> /dev/null; then
                 suggestion="Try running again or check file ownership"
             else
-                suggestion="Try 'mole touchid' or check with 'ls -l'"
+                suggestion="Try 'digger touchid' or check with 'ls -l'"
             fi
             ;;
     esac

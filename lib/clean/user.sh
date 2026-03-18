@@ -12,7 +12,7 @@ clean_user_essentials() {
         local trash_count
         local trash_count_status=0
         # Skip AppleScript during tests to avoid permission dialogs
-        if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
+        if [[ "${DIGGER_TEST_MODE:-0}" == "1" || "${DIGGER_TEST_NO_AUTH:-0}" == "1" ]]; then
             trash_count=$(command find "$HOME/.Trash" -mindepth 1 -maxdepth 1 -exec printf '.' ';' 2> /dev/null |
                 wc -c | awk '{print $1}' || echo "0")
         else
@@ -30,7 +30,7 @@ clean_user_essentials() {
         elif [[ $trash_count -gt 0 ]]; then
             local emptied_via_finder=false
             # Skip AppleScript during tests to avoid permission dialogs
-            if [[ "${MOLE_TEST_MODE:-0}" == "1" || "${MOLE_TEST_NO_AUTH:-0}" == "1" ]]; then
+            if [[ "${DIGGER_TEST_MODE:-0}" == "1" || "${DIGGER_TEST_NO_AUTH:-0}" == "1" ]]; then
                 debug_log "Skipping Finder AppleScript in test mode"
             else
                 if run_with_timeout 5 osascript -e 'tell application "Finder" to empty trash' > /dev/null 2>&1; then
@@ -110,7 +110,7 @@ _clean_incomplete_downloads() {
 
 # Internal: Clean old mail downloads.
 _clean_mail_downloads() {
-    local mail_age_days=${MOLE_MAIL_AGE_DAYS:-}
+    local mail_age_days=${DIGGER_MAIL_AGE_DAYS:-}
     if ! [[ "$mail_age_days" =~ ^[0-9]+$ ]]; then
         mail_age_days=30
     fi
@@ -132,7 +132,7 @@ _clean_mail_downloads() {
             if ! [[ "$dir_size_kb" =~ ^[0-9]+$ ]]; then
                 dir_size_kb=0
             fi
-            local min_kb="${MOLE_MAIL_DOWNLOADS_MIN_KB:-}"
+            local min_kb="${DIGGER_MAIL_DOWNLOADS_MIN_KB:-}"
             if ! [[ "$min_kb" =~ ^[0-9]+$ ]]; then
                 min_kb=5120
             fi
@@ -246,8 +246,8 @@ clean_chrome_old_versions() {
 clean_edge_old_versions() {
     # Allow override for testing
     local -a app_paths
-    if [[ -n "${MOLE_EDGE_APP_PATHS:-}" ]]; then
-        IFS=':' read -ra app_paths <<< "$MOLE_EDGE_APP_PATHS"
+    if [[ -n "${DIGGER_EDGE_APP_PATHS:-}" ]]; then
+        IFS=':' read -ra app_paths <<< "$DIGGER_EDGE_APP_PATHS"
     else
         app_paths=(
             "/Applications/Microsoft Edge.app"
@@ -450,7 +450,7 @@ clean_finder_metadata() {
 
 # Conservative cleanup for support caches not covered by generic rules.
 clean_support_app_data() {
-    local support_age_days="${MOLE_SUPPORT_CACHE_AGE_DAYS:-30}"
+    local support_age_days="${DIGGER_SUPPORT_CACHE_AGE_DAYS:-30}"
     [[ "$support_age_days" =~ ^[0-9]+$ ]] || support_age_days=30
 
     local crash_reporter_dir="$HOME/Library/Application Support/CrashReporter"
@@ -467,7 +467,7 @@ clean_support_app_data() {
     # Clean system-level idle/aerial screensaver videos (macOS re-downloads as needed).
     local sys_idle_assets_dir="/Library/Application Support/com.apple.idleassetsd/Customer"
     # Skip sudo operations during tests to avoid password prompts
-    if [[ "${MOLE_TEST_MODE:-0}" != "1" && "${MOLE_TEST_NO_AUTH:-0}" != "1" ]]; then
+    if [[ "${DIGGER_TEST_MODE:-0}" != "1" && "${DIGGER_TEST_NO_AUTH:-0}" != "1" ]]; then
         if sudo test -d "$sys_idle_assets_dir" 2> /dev/null; then
             safe_sudo_find_delete "$sys_idle_assets_dir" "*" "$support_age_days" "f" || true
         fi
@@ -947,7 +947,7 @@ clean_application_support_logs() {
     local total_size_partial=false
     local cleaned_count=0
     local found_any=false
-    local size_timeout_seconds="${MOLE_APP_SUPPORT_ITEM_SIZE_TIMEOUT_SEC:-0.4}"
+    local size_timeout_seconds="${DIGGER_APP_SUPPORT_ITEM_SIZE_TIMEOUT_SEC:-0.4}"
     if [[ ! "$size_timeout_seconds" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
         size_timeout_seconds=0.4
     fi
@@ -1286,6 +1286,32 @@ check_large_file_candidates() {
 
     note_activity
     return 0
+}
+
+# LaunchAgents and LaunchDaemons cleanup.
+# Removes user and system-level launch plists, preserving Adobe and Microsoft entries.
+clean_launch_agents_and_daemons() {
+    local dirs=()
+    dirs+=("$HOME/Library/LaunchAgents")
+
+    if [[ "$SYSTEM_CLEAN" == "true" ]]; then
+        dirs+=("/Library/LaunchAgents")
+        dirs+=("/Library/LaunchDaemons")
+    fi
+
+    for dir in "${dirs[@]}"; do
+        [[ -d "$dir" ]] || continue
+        while IFS= read -r -d '' plist; do
+            local filename
+            filename="$(basename "$plist")"
+            # Skip Adobe and Microsoft plists by bundle ID prefix or filename keyword
+            if [[ "$filename" == com.adobe.* || "$filename" == com.microsoft.* || \
+                  "$filename" =~ [Aa]dobe || "$filename" =~ [Mm]icrosoft ]]; then
+                continue
+            fi
+            safe_clean "$plist" "Launch agent: $filename"
+        done < <(find "$dir" -maxdepth 1 -name "*.plist" -print0 2>/dev/null)
+    done
 }
 
 # Apple Silicon specific caches (IS_M_SERIES).

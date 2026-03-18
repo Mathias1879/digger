@@ -1,7 +1,7 @@
 #!/bin/bash
 
 show_clean_help() {
-    echo "Usage: mo clean [OPTIONS]"
+    echo "Usage: digger clean [OPTIONS]"
     echo ""
     echo "Clean up disk space by removing caches, logs, and temporary files."
     echo ""
@@ -13,7 +13,7 @@ show_clean_help() {
 }
 
 show_installer_help() {
-    echo "Usage: mo installer [OPTIONS]"
+    echo "Usage: digger installer [OPTIONS]"
     echo ""
     echo "Find and remove installer files (.dmg, .pkg, .iso, .xip, .zip)."
     echo ""
@@ -24,7 +24,7 @@ show_installer_help() {
 }
 
 show_optimize_help() {
-    echo "Usage: mo optimize [OPTIONS]"
+    echo "Usage: digger optimize [OPTIONS]"
     echo ""
     echo "Check and maintain system health, apply optimizations."
     echo ""
@@ -36,7 +36,7 @@ show_optimize_help() {
 }
 
 show_touchid_help() {
-    echo "Usage: mo touchid [COMMAND]"
+    echo "Usage: digger touchid [COMMAND]"
     echo ""
     echo "Configure Touch ID for sudo authentication."
     echo ""
@@ -53,7 +53,7 @@ show_touchid_help() {
 }
 
 show_uninstall_help() {
-    echo "Usage: mo uninstall [OPTIONS]"
+    echo "Usage: digger uninstall [OPTIONS]"
     echo ""
     echo "Interactively remove applications and their leftover files."
     echo ""

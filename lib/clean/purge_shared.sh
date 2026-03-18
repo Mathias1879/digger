@@ -3,13 +3,13 @@
 
 set -euo pipefail
 
-if [[ -n "${MOLE_PURGE_SHARED_LOADED:-}" ]]; then
+if [[ -n "${DIGGER_PURGE_SHARED_LOADED:-}" ]]; then
     return 0
 fi
-readonly MOLE_PURGE_SHARED_LOADED=1
+readonly DIGGER_PURGE_SHARED_LOADED=1
 
 # Canonical purge targets (heavy project build artifacts).
-readonly MOLE_PURGE_TARGETS=(
+readonly DIGGER_PURGE_TARGETS=(
     "node_modules"
     "target"        # Rust, Maven
     "build"         # Gradle, various
@@ -44,7 +44,7 @@ readonly MOLE_PURGE_TARGETS=(
     ".expo"         # Expo
 )
 
-readonly MOLE_PURGE_DEFAULT_SEARCH_PATHS=(
+readonly DIGGER_PURGE_DEFAULT_SEARCH_PATHS=(
     "$HOME/www"
     "$HOME/dev"
     "$HOME/Projects"
@@ -55,14 +55,14 @@ readonly MOLE_PURGE_DEFAULT_SEARCH_PATHS=(
     "$HOME/Development"
 )
 
-readonly MOLE_PURGE_MONOREPO_INDICATORS=(
+readonly DIGGER_PURGE_MONOREPO_INDICATORS=(
     "lerna.json"
     "pnpm-workspace.yaml"
     "nx.json"
     "rush.json"
 )
 
-readonly MOLE_PURGE_PROJECT_INDICATORS=(
+readonly DIGGER_PURGE_PROJECT_INDICATORS=(
     "package.json"
     "Cargo.toml"
     "go.mod"
@@ -79,23 +79,23 @@ readonly MOLE_PURGE_PROJECT_INDICATORS=(
     ".git"
 )
 
-# High-noise targets intentionally excluded from quick hint scans in mo clean.
-readonly MOLE_PURGE_QUICK_HINT_EXCLUDED_TARGETS=(
+# High-noise targets intentionally excluded from quick hint scans in digger clean.
+readonly DIGGER_PURGE_QUICK_HINT_EXCLUDED_TARGETS=(
     "bin"
     "vendor"
 )
 
-mole_purge_is_project_root() {
+digger_purge_is_project_root() {
     local dir="$1"
     local indicator
 
-    for indicator in "${MOLE_PURGE_MONOREPO_INDICATORS[@]}"; do
+    for indicator in "${DIGGER_PURGE_MONOREPO_INDICATORS[@]}"; do
         if [[ -e "$dir/$indicator" ]]; then
             return 0
         fi
     done
 
-    for indicator in "${MOLE_PURGE_PROJECT_INDICATORS[@]}"; do
+    for indicator in "${DIGGER_PURGE_PROJECT_INDICATORS[@]}"; do
         if [[ -e "$dir/$indicator" ]]; then
             return 0
         fi
@@ -104,14 +104,14 @@ mole_purge_is_project_root() {
     return 1
 }
 
-mole_purge_quick_hint_target_names() {
+digger_purge_quick_hint_target_names() {
     local target
     local excluded
     local is_excluded
 
-    for target in "${MOLE_PURGE_TARGETS[@]}"; do
+    for target in "${DIGGER_PURGE_TARGETS[@]}"; do
         is_excluded=false
-        for excluded in "${MOLE_PURGE_QUICK_HINT_EXCLUDED_TARGETS[@]}"; do
+        for excluded in "${DIGGER_PURGE_QUICK_HINT_EXCLUDED_TARGETS[@]}"; do
             if [[ "$target" == "$excluded" ]]; then
                 is_excluded=true
                 break
@@ -122,8 +122,8 @@ mole_purge_quick_hint_target_names() {
     done
 }
 
-mole_purge_read_paths_config() {
-    local config_file="${1:-$HOME/.config/mole/purge_paths}"
+digger_purge_read_paths_config() {
+    local config_file="${1:-$HOME/.config/digger/purge_paths}"
     [[ -f "$config_file" ]] || return 0
 
     local line

@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Ensure common.sh is loaded.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-[[ -z "${MOLE_COMMON_LOADED:-}" ]] && source "$SCRIPT_DIR/lib/core/common.sh"
+[[ -z "${DIGGER_COMMON_LOADED:-}" ]] && source "$SCRIPT_DIR/lib/core/common.sh"
 
 # Load Homebrew cask support (provides get_brew_cask_name, brew_uninstall_cask)
 [[ -f "$SCRIPT_DIR/lib/uninstall/brew.sh" ]] && source "$SCRIPT_DIR/lib/uninstall/brew.sh"
@@ -16,7 +16,7 @@ get_lsregister_path() {
 }
 
 is_uninstall_dry_run() {
-    [[ "${MOLE_DRY_RUN:-0}" == "1" ]]
+    [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]
 }
 
 # High-performance sensitive data detection (pure Bash, no subprocess)
@@ -131,7 +131,7 @@ unregister_app_bundle() {
     lsregister=$(get_lsregister_path)
     [[ -x "$lsregister" ]] || return 0
 
-    [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && return 0
+    [[ "${DIGGER_DRY_RUN:-0}" == "1" ]] && return 0
 
     set +e
     "$lsregister" -u "$app_path" > /dev/null 2>&1
@@ -144,7 +144,7 @@ refresh_launch_services_after_uninstall() {
     lsregister=$(get_lsregister_path)
     [[ -x "$lsregister" ]] || return 0
 
-    [[ "${MOLE_DRY_RUN:-0}" == "1" ]] && return 0
+    [[ "${DIGGER_DRY_RUN:-0}" == "1" ]] && return 0
 
     local success=0
     set +e
@@ -187,7 +187,7 @@ remove_login_item() {
     # Remove from Login Items using index-based deletion (handles broken items)
     if [[ -n "$clean_name" ]]; then
         # Skip AppleScript during tests to avoid permission dialogs
-        if [[ "${MOLE_TEST_MODE:-0}" != "1" && "${MOLE_TEST_NO_AUTH:-0}" != "1" ]]; then
+        if [[ "${DIGGER_TEST_MODE:-0}" != "1" && "${DIGGER_TEST_NO_AUTH:-0}" != "1" ]]; then
             # Escape double quotes and backslashes for AppleScript
             local escaped_name="${clean_name//\\/\\\\}"
             escaped_name="${escaped_name//\"/\\\"}"
@@ -280,7 +280,7 @@ batch_uninstall_applications() {
     }
 
     # Trap to clean up spinner, sudo keepalive, and uninstall mode on interrupt
-    trap 'stop_inline_spinner 2>/dev/null; _cleanup_sudo_keepalive; unset MOLE_UNINSTALL_MODE; echo ""; _restore_uninstall_traps; return 130' INT TERM
+    trap 'stop_inline_spinner 2>/dev/null; _cleanup_sudo_keepalive; unset DIGGER_UNINSTALL_MODE; echo ""; _restore_uninstall_traps; return 130' INT TERM
 
     # Pre-scan: running apps, sudo needs, size.
     local -a running_apps=()
@@ -465,12 +465,12 @@ batch_uninstall_applications() {
 
     # Enable uninstall mode - allows deletion of data-protected apps (VPNs, dev tools, etc.)
     # that user explicitly chose to uninstall. System-critical components remain protected.
-    export MOLE_UNINSTALL_MODE=1
+    export DIGGER_UNINSTALL_MODE=1
 
     # Request sudo if needed for non-Homebrew removal operations.
     # Note: Homebrew resets sudo timestamp at process startup, so pre-auth would
     # cause duplicate password prompts in cask-only flows.
-    if [[ ${#sudo_apps[@]} -gt 0 && "${MOLE_DRY_RUN:-0}" != "1" ]]; then
+    if [[ ${#sudo_apps[@]} -gt 0 && "${DIGGER_DRY_RUN:-0}" != "1" ]]; then
         if ! ensure_sudo_session "Admin required for system apps: ${sudo_apps[*]}"; then
             echo ""
             log_error "Admin access denied"
@@ -532,7 +532,7 @@ batch_uninstall_applications() {
                 else
                     # Only fall back to manual app removal when Homebrew no longer
                     # tracks the cask. Otherwise we would recreate the mismatch
-                    # where brew still reports the app as installed after Mole
+                    # where brew still reports the app as installed after Digger
                     # removes the bundle manually.
                     local cask_state=2
                     if command -v is_brew_cask_installed > /dev/null 2>&1; then
@@ -797,7 +797,7 @@ batch_uninstall_applications() {
     printf '\n'
 
     # Run brew autoremove silently in background to avoid interrupting UX.
-    if [[ $brew_apps_removed -gt 0 && "${MOLE_DRY_RUN:-0}" != "1" ]]; then
+    if [[ $brew_apps_removed -gt 0 && "${DIGGER_DRY_RUN:-0}" != "1" ]]; then
         (
             HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTO_UPDATE=1 NONINTERACTIVE=1 \
                 run_with_timeout 30 brew autoremove > /dev/null 2>&1 || true
@@ -821,7 +821,7 @@ batch_uninstall_applications() {
     _cleanup_sudo_keepalive
 
     # Disable uninstall mode
-    unset MOLE_UNINSTALL_MODE
+    unset DIGGER_UNINSTALL_MODE
 
     _restore_uninstall_traps
     unset -f _restore_uninstall_traps

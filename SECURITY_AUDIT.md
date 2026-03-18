@@ -1,10 +1,10 @@
-# Mole Security Audit
+# Digger Security Audit
 
-This document describes the security-relevant behavior of the current `main` branch. It is intended as a public description of Mole's safety boundaries, destructive-operation controls, release integrity signals, and known limitations.
+This document describes the security-relevant behavior of the current `main` branch. It is intended as a public description of Digger's safety boundaries, destructive-operation controls, release integrity signals, and known limitations.
 
 ## Executive Summary
 
-Mole is a local system maintenance tool. Its main risk surface is not remote code execution; it is unintended local damage caused by cleanup, uninstall, optimize, purge, installer cleanup, or other destructive operations.
+Digger is a local system maintenance tool. Its main risk surface is not remote code execution; it is unintended local damage caused by cleanup, uninstall, optimize, purge, installer cleanup, or other destructive operations.
 
 The project is designed around safety-first defaults:
 
@@ -14,7 +14,7 @@ The project is designed around safety-first defaults:
 - symlink handling is conservative
 - preview, confirmation, timeout, and operation logging are used to make destructive behavior more visible and auditable
 
-Mole prioritizes bounded cleanup over aggressive cleanup. When uncertainty exists, the tool should refuse, skip, or require stronger confirmation instead of widening deletion scope.
+Digger prioritizes bounded cleanup over aggressive cleanup. When uncertainty exists, the tool should refuse, skip, or require stronger confirmation instead of widening deletion scope.
 
 The project continues to strengthen:
 
@@ -24,7 +24,7 @@ The project continues to strengthen:
 
 ## Threat Surface
 
-The highest-risk areas in Mole are:
+The highest-risk areas in Digger are:
 
 - direct file and directory deletion
 - recursive cleanup across common user and system cache locations
@@ -33,7 +33,7 @@ The highest-risk areas in Mole are:
 - elevated cleanup paths that require sudo
 - release, install, and update trust signals for distributed artifacts
 
-`mo analyze` is intentionally lower-risk than cleanup flows:
+`digger analyze` is intentionally lower-risk than cleanup flows:
 
 - it does not require sudo
 - it respects normal user permissions and SIP
@@ -134,7 +134,7 @@ See [`journal/2026-03-11-safe-remove-design.md`](journal/2026-03-11-safe-remove-
 
 ## Protected Directories and Categories
 
-Mole has explicit protected-path and protected-category logic in addition to root-path blocking.
+Digger has explicit protected-path and protected-category logic in addition to root-path blocking.
 
 Protected or conservatively handled categories include:
 
@@ -183,7 +183,7 @@ Path traversal handling is also explicit:
 
 ## Privilege Escalation and Sudo Boundaries
 
-Mole uses sudo for a subset of system-maintenance paths, but elevated behavior is still bounded by validation and protected-path rules.
+Digger uses sudo for a subset of system-maintenance paths, but elevated behavior is still bounded by validation and protected-path rules.
 
 Key properties:
 
@@ -194,11 +194,11 @@ Key properties:
 - sudo cleanup skips or reports denied operations instead of widening scope
 - authentication, SIP/MDM, and read-only filesystem failures are classified separately in file-operation results
 
-When sudo is denied or unavailable, Mole prefers skipping privileged cleanup to forcing execution through unsafe fallback behavior.
+When sudo is denied or unavailable, Digger prefers skipping privileged cleanup to forcing execution through unsafe fallback behavior.
 
 ## Sensitive Data Exclusions
 
-Mole is not intended to aggressively delete high-value user data.
+Digger is not intended to aggressively delete high-value user data.
 
 Examples of conservative handling include:
 
@@ -220,13 +220,13 @@ This reduces the risk of incorrectly classifying active software as orphaned dat
 
 ## Dry-Run, Confirmation, and Audit Logging
 
-Mole exposes multiple safety controls before and during destructive actions:
+Digger exposes multiple safety controls before and during destructive actions:
 
 - `--dry-run` previews are available for major destructive commands
 - interactive high-risk flows require explicit confirmation before deletion
 - purge marks recent projects conservatively and leaves them unselected by default
 - analyzer delete uses Finder Trash rather than direct permanent removal
-- operation logs are written to `~/.config/mole/operations.log` unless disabled with `MO_NO_OPLOG=1`
+- operation logs are written to `~/.config/digger/operations.log` unless disabled with `DIG_NO_OPLOG=1`
 - timeouts bound external commands so stalled discovery or uninstall operations do not silently hang the entire flow
 
 Relevant timeout behavior includes:
@@ -238,7 +238,7 @@ Relevant timeout behavior includes:
 
 ## Release Integrity and Continuous Security Signals
 
-Mole treats release trust as part of its security posture, not just a packaging detail.
+Digger treats release trust as part of its security posture, not just a packaging detail.
 
 Repository-level signals include:
 
@@ -277,7 +277,7 @@ Key coverage areas include:
 ## Known Limitations and Future Work
 
 - Cleanup is destructive. Most cleanup and uninstall flows do not provide undo.
-- `mo analyze` delete is safer because it uses Trash, but other cleanup flows are permanent once confirmed.
+- `digger analyze` delete is safer because it uses Trash, but other cleanup flows are permanent once confirmed.
 - Generic orphan data waits 30 days before cleanup; this is conservative but heuristic.
 - Claude VM orphan cleanup waits 7 days before cleanup; this is also heuristic.
 - Time Machine safety windows are hour-based and intentionally conservative.

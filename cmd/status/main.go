@@ -1,4 +1,4 @@
-// Package main provides the mo status command for real-time system monitoring.
+// Package main provides the digger status command for real-time system monitoring.
 package main
 
 import (
@@ -65,7 +65,7 @@ func getConfigPath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "mole", "status_prefs")
+	return filepath.Join(home, ".config", "digger", "status_prefs")
 }
 
 // loadCatHidden loads the cat hidden preference from config file.
@@ -163,7 +163,7 @@ func (m model) View() string {
 		termWidth = 80
 	}
 
-	header, mole := renderHeader(m.metrics, m.errMessage, m.animFrame, termWidth, m.catHidden)
+	header, digger := renderHeader(m.metrics, m.errMessage, m.animFrame, termWidth, m.catHidden)
 
 	if termWidth <= 80 {
 		cardWidth := termWidth
@@ -179,11 +179,11 @@ func (m model) View() string {
 			}
 			rendered = append(rendered, renderCard(c, cardWidth, 0))
 		}
-		// Combine header, mole, and cards with consistent spacing
+		// Combine header, digger, and cards with consistent spacing
 		var content []string
 		content = append(content, header)
-		if mole != "" {
-			content = append(content, mole)
+		if digger != "" {
+			content = append(content, digger)
 		}
 		content = append(content, lipgloss.JoinVertical(lipgloss.Left, rendered...))
 		return lipgloss.JoinVertical(lipgloss.Left, content...)
@@ -192,11 +192,11 @@ func (m model) View() string {
 	cardWidth := max(24, termWidth/2-4)
 	cards := buildCards(m.metrics, cardWidth)
 	twoCol := renderTwoColumns(cards, termWidth)
-	// Combine header, mole, and cards with consistent spacing
+	// Combine header, digger, and cards with consistent spacing
 	var content []string
 	content = append(content, header)
-	if mole != "" {
-		content = append(content, mole)
+	if digger != "" {
+		content = append(content, digger)
 	}
 	content = append(content, twoCol)
 	return lipgloss.JoinVertical(lipgloss.Left, content...)

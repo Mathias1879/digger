@@ -1,13 +1,13 @@
 #!/bin/bash
-# Mole - Uninstall command.
+# Digger - Uninstall command.
 # Interactive app uninstaller.
 # Removes app files and leftovers.
 
 set -euo pipefail
 
 # Preserve user's locale for app display name lookup.
-readonly MOLE_UNINSTALL_USER_LC_ALL="${LC_ALL:-}"
-readonly MOLE_UNINSTALL_USER_LANG="${LANG:-}"
+readonly DIGGER_UNINSTALL_USER_LC_ALL="${LC_ALL:-}"
+readonly DIGGER_UNINSTALL_USER_LANG="${LANG:-}"
 
 # Fix locale issues on non-English systems.
 export LC_ALL=C
@@ -31,13 +31,13 @@ total_items=0
 files_cleaned=0
 total_size_cleaned=0
 
-readonly MOLE_UNINSTALL_META_CACHE_DIR="$HOME/.cache/mole"
-readonly MOLE_UNINSTALL_META_CACHE_FILE="$MOLE_UNINSTALL_META_CACHE_DIR/uninstall_app_metadata_v1"
-readonly MOLE_UNINSTALL_META_CACHE_LOCK="${MOLE_UNINSTALL_META_CACHE_FILE}.lock"
-readonly MOLE_UNINSTALL_META_REFRESH_TTL=604800 # 7 days
-readonly MOLE_UNINSTALL_SCAN_SPINNER_DELAY_SEC="0.25"
-readonly MOLE_UNINSTALL_INLINE_METADATA_LIMIT=8
-readonly MOLE_UNINSTALL_INLINE_MDLS_TIMEOUT_SEC="0.08"
+readonly DIGGER_UNINSTALL_META_CACHE_DIR="$HOME/.cache/digger"
+readonly DIGGER_UNINSTALL_META_CACHE_FILE="$DIGGER_UNINSTALL_META_CACHE_DIR/uninstall_app_metadata_v1"
+readonly DIGGER_UNINSTALL_META_CACHE_LOCK="${DIGGER_UNINSTALL_META_CACHE_FILE}.lock"
+readonly DIGGER_UNINSTALL_META_REFRESH_TTL=604800 # 7 days
+readonly DIGGER_UNINSTALL_SCAN_SPINNER_DELAY_SEC="0.25"
+readonly DIGGER_UNINSTALL_INLINE_METADATA_LIMIT=8
+readonly DIGGER_UNINSTALL_INLINE_MDLS_TIMEOUT_SEC="0.08"
 
 uninstall_relative_time_from_epoch() {
     local value_epoch="${1:-0}"
@@ -98,10 +98,10 @@ uninstall_resolve_display_name() {
 
     if [[ -f "$app_path/Contents/Info.plist" ]]; then
         local md_display_name
-        if [[ -n "$MOLE_UNINSTALL_USER_LC_ALL" ]]; then
-            md_display_name=$(run_with_timeout 0.04 env LC_ALL="$MOLE_UNINSTALL_USER_LC_ALL" LANG="$MOLE_UNINSTALL_USER_LANG" mdls -name kMDItemDisplayName -raw "$app_path" 2> /dev/null || echo "")
-        elif [[ -n "$MOLE_UNINSTALL_USER_LANG" ]]; then
-            md_display_name=$(run_with_timeout 0.04 env LANG="$MOLE_UNINSTALL_USER_LANG" mdls -name kMDItemDisplayName -raw "$app_path" 2> /dev/null || echo "")
+        if [[ -n "$DIGGER_UNINSTALL_USER_LC_ALL" ]]; then
+            md_display_name=$(run_with_timeout 0.04 env LC_ALL="$DIGGER_UNINSTALL_USER_LC_ALL" LANG="$DIGGER_UNINSTALL_USER_LANG" mdls -name kMDItemDisplayName -raw "$app_path" 2> /dev/null || echo "")
+        elif [[ -n "$DIGGER_UNINSTALL_USER_LANG" ]]; then
+            md_display_name=$(run_with_timeout 0.04 env LANG="$DIGGER_UNINSTALL_USER_LANG" mdls -name kMDItemDisplayName -raw "$app_path" 2> /dev/null || echo "")
         else
             md_display_name=$(run_with_timeout 0.04 mdls -name kMDItemDisplayName -raw "$app_path" 2> /dev/null || echo "")
         fi
@@ -187,7 +187,7 @@ uninstall_collect_inline_metadata() {
 
     local last_used_epoch=0
     local metadata_date
-    metadata_date=$(run_with_timeout "$MOLE_UNINSTALL_INLINE_MDLS_TIMEOUT_SEC" mdls -name kMDItemLastUsedDate -raw "$app_path" 2> /dev/null || echo "")
+    metadata_date=$(run_with_timeout "$DIGGER_UNINSTALL_INLINE_MDLS_TIMEOUT_SEC" mdls -name kMDItemLastUsedDate -raw "$app_path" 2> /dev/null || echo "")
     if [[ "$metadata_date" != "(null)" && -n "$metadata_date" ]]; then
         last_used_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S %z" "$metadata_date" "+%s" 2> /dev/null || echo "0")
     fi
@@ -213,22 +213,22 @@ start_uninstall_metadata_refresh() {
 
     (
         _refresh_debug() {
-            if [[ "${MO_DEBUG:-}" == "1" ]]; then
+            if [[ "${DIG_DEBUG:-}" == "1" ]]; then
                 local ts
                 ts=$(date "+%Y-%m-%d %H:%M:%S" 2> /dev/null || echo "?")
-                echo "[$ts] DEBUG: [metadata-refresh] $*" >> "${HOME}/.config/mole/mole_debug_session.log" 2> /dev/null || true
+                echo "[$ts] DEBUG: [metadata-refresh] $*" >> "${HOME}/.config/digger/digger_debug_session.log" 2> /dev/null || true
             fi
         }
 
-        ensure_user_dir "$MOLE_UNINSTALL_META_CACHE_DIR"
-        ensure_user_file "$MOLE_UNINSTALL_META_CACHE_FILE"
-        if [[ ! -r "$MOLE_UNINSTALL_META_CACHE_FILE" ]]; then
-            if ! : > "$MOLE_UNINSTALL_META_CACHE_FILE" 2> /dev/null; then
+        ensure_user_dir "$DIGGER_UNINSTALL_META_CACHE_DIR"
+        ensure_user_file "$DIGGER_UNINSTALL_META_CACHE_FILE"
+        if [[ ! -r "$DIGGER_UNINSTALL_META_CACHE_FILE" ]]; then
+            if ! : > "$DIGGER_UNINSTALL_META_CACHE_FILE" 2> /dev/null; then
                 _refresh_debug "Cannot create cache file, aborting"
                 exit 0
             fi
         fi
-        if [[ ! -w "$MOLE_UNINSTALL_META_CACHE_FILE" ]]; then
+        if [[ ! -w "$DIGGER_UNINSTALL_META_CACHE_FILE" ]]; then
             _refresh_debug "Cache file not writable, aborting"
             exit 0
         fi
@@ -298,7 +298,7 @@ start_uninstall_metadata_refresh() {
             exit 0
         fi
 
-        if ! uninstall_acquire_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"; then
+        if ! uninstall_acquire_metadata_lock "$DIGGER_UNINSTALL_META_CACHE_LOCK"; then
             _refresh_debug "Failed to acquire lock, aborting merge"
             rm -f "$updates_file"
             exit 0
@@ -307,7 +307,7 @@ start_uninstall_metadata_refresh() {
         local merged_file
         merged_file=$(mktemp 2> /dev/null) || {
             _refresh_debug "mktemp for merge failed, aborting"
-            uninstall_release_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"
+            uninstall_release_metadata_lock "$DIGGER_UNINSTALL_META_CACHE_LOCK"
             rm -f "$updates_file"
             exit 0
         }
@@ -320,14 +320,14 @@ start_uninstall_metadata_refresh() {
                     print updates[path]
                 }
             }
-        ' "$updates_file" "$MOLE_UNINSTALL_META_CACHE_FILE" > "$merged_file"
+        ' "$updates_file" "$DIGGER_UNINSTALL_META_CACHE_FILE" > "$merged_file"
 
-        mv "$merged_file" "$MOLE_UNINSTALL_META_CACHE_FILE" 2> /dev/null || {
-            cp "$merged_file" "$MOLE_UNINSTALL_META_CACHE_FILE" 2> /dev/null || true
+        mv "$merged_file" "$DIGGER_UNINSTALL_META_CACHE_FILE" 2> /dev/null || {
+            cp "$merged_file" "$DIGGER_UNINSTALL_META_CACHE_FILE" 2> /dev/null || true
             rm -f "$merged_file"
         }
 
-        uninstall_release_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"
+        uninstall_release_metadata_lock "$DIGGER_UNINSTALL_META_CACHE_LOCK"
         rm -f "$updates_file"
         rm -f "$refresh_file" 2> /dev/null || true
     ) > /dev/null 2>&1 &
@@ -348,9 +348,9 @@ scan_applications() {
     : > "$cache_snapshot_file"
     : > "$scan_status_file"
 
-    ensure_user_dir "$MOLE_UNINSTALL_META_CACHE_DIR"
-    ensure_user_file "$MOLE_UNINSTALL_META_CACHE_FILE"
-    local cache_source="$MOLE_UNINSTALL_META_CACHE_FILE"
+    ensure_user_dir "$DIGGER_UNINSTALL_META_CACHE_DIR"
+    ensure_user_file "$DIGGER_UNINSTALL_META_CACHE_FILE"
+    local cache_source="$DIGGER_UNINSTALL_META_CACHE_FILE"
     local cache_source_is_temp=false
     if [[ ! -r "$cache_source" ]]; then
         cache_source=$(create_temp_file)
@@ -565,7 +565,7 @@ scan_applications() {
         # shellcheck disable=SC2329  # Function invoked indirectly via trap
         cleanup_spinner() { exit 0; }
         trap cleanup_spinner TERM INT EXIT
-        sleep "$MOLE_UNINSTALL_SCAN_SPINNER_DELAY_SEC" 2> /dev/null || sleep 1
+        sleep "$DIGGER_UNINSTALL_SCAN_SPINNER_DELAY_SEC" 2> /dev/null || sleep 1
         [[ -f "$scan_status_file" ]] || exit 0
         local spinner_chars="|/-\\"
         local i=0
@@ -690,13 +690,13 @@ scan_applications() {
             needs_refresh=true
         else
             local cache_age=$((current_epoch - cached_updated_epoch))
-            if [[ $cache_age -gt $MOLE_UNINSTALL_META_REFRESH_TTL ]]; then
+            if [[ $cache_age -gt $DIGGER_UNINSTALL_META_REFRESH_TTL ]]; then
                 needs_refresh=true
             fi
         fi
 
         if [[ $needs_refresh == true ]]; then
-            if [[ $inline_metadata_count -lt $MOLE_UNINSTALL_INLINE_METADATA_LIMIT ]]; then
+            if [[ $inline_metadata_count -lt $DIGGER_UNINSTALL_INLINE_METADATA_LIMIT ]]; then
                 local inline_metadata inline_size_kb inline_epoch inline_updated_epoch
                 inline_metadata=$(uninstall_collect_inline_metadata "$app_path" "${app_mtime:-0}" "$current_epoch")
                 IFS='|' read -r inline_size_kb inline_epoch inline_updated_epoch <<< "$inline_metadata"
@@ -728,12 +728,12 @@ scan_applications() {
 
     update_scan_status "Updating cache..." "0" "0"
     if [[ -s "$cache_snapshot_file" ]]; then
-        if uninstall_acquire_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"; then
-            mv "$cache_snapshot_file" "$MOLE_UNINSTALL_META_CACHE_FILE" 2> /dev/null || {
-                cp "$cache_snapshot_file" "$MOLE_UNINSTALL_META_CACHE_FILE" 2> /dev/null || true
+        if uninstall_acquire_metadata_lock "$DIGGER_UNINSTALL_META_CACHE_LOCK"; then
+            mv "$cache_snapshot_file" "$DIGGER_UNINSTALL_META_CACHE_FILE" 2> /dev/null || {
+                cp "$cache_snapshot_file" "$DIGGER_UNINSTALL_META_CACHE_FILE" 2> /dev/null || true
                 rm -f "$cache_snapshot_file"
             }
-            uninstall_release_metadata_lock "$MOLE_UNINSTALL_META_CACHE_LOCK"
+            uninstall_release_metadata_lock "$DIGGER_UNINSTALL_META_CACHE_LOCK"
         fi
     fi
 
@@ -791,9 +791,9 @@ load_applications() {
 # Cleanup: restore cursor and kill keepalive.
 cleanup() {
     local exit_code="${1:-$?}"
-    if [[ "${MOLE_ALT_SCREEN_ACTIVE:-}" == "1" ]]; then
+    if [[ "${DIGGER_ALT_SCREEN_ACTIVE:-}" == "1" ]]; then
         leave_alt_screen
-        unset MOLE_ALT_SCREEN_ACTIVE
+        unset DIGGER_ALT_SCREEN_ACTIVE
     fi
     if [[ -n "${sudo_keepalive_pid:-}" ]]; then
         kill "$sudo_keepalive_pid" 2> /dev/null || true
@@ -810,7 +810,7 @@ trap cleanup EXIT INT TERM
 
 main() {
     # Set current command for operation logging
-    export MOLE_CURRENT_COMMAND="uninstall"
+    export DIGGER_CURRENT_COMMAND="uninstall"
     log_operation_session_start "uninstall"
 
     # Global flags
@@ -821,39 +821,39 @@ main() {
                 exit 0
                 ;;
             "--debug")
-                export MO_DEBUG=1
+                export DIG_DEBUG=1
                 ;;
             "--dry-run" | "-n")
-                export MOLE_DRY_RUN=1
+                export DIGGER_DRY_RUN=1
                 ;;
             "--whitelist")
                 echo "Unknown uninstall option: $arg"
-                echo "Whitelist management is currently supported by: mo clean --whitelist / mo optimize --whitelist"
-                echo "Use 'mo uninstall --help' for supported options."
+                echo "Whitelist management is currently supported by: digger clean --whitelist / digger optimize --whitelist"
+                echo "Use 'digger uninstall --help' for supported options."
                 exit 1
                 ;;
             -*)
                 echo "Unknown uninstall option: $arg"
-                echo "Use 'mo uninstall --help' for supported options."
+                echo "Use 'digger uninstall --help' for supported options."
                 exit 1
                 ;;
             *)
                 echo "Unknown uninstall argument: $arg"
-                echo "Use 'mo uninstall --help' for supported options."
+                echo "Use 'digger uninstall --help' for supported options."
                 exit 1
                 ;;
         esac
     done
 
     hide_cursor
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
         echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, No app files or settings will be modified"
         printf '\n'
     fi
 
     local first_scan=true
     while true; do
-        unset MOLE_INLINE_LOADING MOLE_MANAGED_ALT_SCREEN
+        unset DIGGER_INLINE_LOADING DIGGER_MANAGED_ALT_SCREEN
 
         if [[ $first_scan == false ]]; then
             echo -e "${GRAY}Refreshing application list...${NC}" >&2
@@ -974,7 +974,7 @@ main() {
 
         rm -f "$apps_file"
 
-        local prompt_timeout="${MOLE_UNINSTALL_RETURN_PROMPT_TIMEOUT_SEC:-3}"
+        local prompt_timeout="${DIGGER_UNINSTALL_RETURN_PROMPT_TIMEOUT_SEC:-3}"
         if [[ ! "$prompt_timeout" =~ ^[0-9]+$ ]] || [[ "$prompt_timeout" -lt 1 ]]; then
             prompt_timeout=3
         fi

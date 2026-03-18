@@ -35,7 +35,7 @@ setup_file() {
 }
 
 teardown_file() {
-	rm -rf "$HOME/.config/mole"
+	rm -rf "$HOME/.config/digger"
 	rm -rf "$HOME"
 	if [[ -n "${ORIGINAL_HOME:-}" ]]; then
 		export HOME="$ORIGINAL_HOME"
@@ -68,45 +68,45 @@ SCRIPT
 }
 
 setup() {
-	rm -rf "$HOME/.config/mole"
-	mkdir -p "$HOME/.config/mole"
+	rm -rf "$HOME/.config/digger"
+	mkdir -p "$HOME/.config/digger"
 }
 
-@test "mole --help prints command overview" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --help
+@test "digger --help prints command overview" {
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" --help
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"mo clean"* ]]
-	[[ "$output" == *"mo analyze"* ]]
+	[[ "$output" == *"digger clean"* ]]
+	[[ "$output" == *"digger analyze"* ]]
 }
 
-@test "mole --version reports script version" {
-	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/mole" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --version
+@test "digger --version reports script version" {
+	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/digger" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" --version
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"$expected_version"* ]]
 }
 
-@test "mole --version shows nightly channel metadata" {
-	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/mole" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
-	mkdir -p "$HOME/.config/mole"
-	cat > "$HOME/.config/mole/install_channel" <<'EOF'
+@test "digger --version shows nightly channel metadata" {
+	expected_version="$(grep '^VERSION=' "$PROJECT_ROOT/digger" | head -1 | sed 's/VERSION=\"\(.*\)\"/\1/')"
+	mkdir -p "$HOME/.config/digger"
+	cat > "$HOME/.config/digger/install_channel" <<'EOF'
 CHANNEL=nightly
 EOF
 
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" --version
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" --version
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"Mole version $expected_version"* ]]
+	[[ "$output" == *"Digger version $expected_version"* ]]
 	[[ "$output" == *"Channel: Nightly"* ]]
 }
 
-@test "mole unknown command returns error" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" unknown-command
+@test "digger unknown command returns error" {
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" unknown-command
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown command: unknown-command"* ]]
 }
 
-@test "mole uninstall --whitelist returns unsupported option error" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" uninstall --whitelist
+@test "digger uninstall --whitelist returns unsupported option error" {
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" uninstall --whitelist
 	[ "$status" -ne 0 ]
 	[[ "$output" == *"Unknown uninstall option: --whitelist"* ]]
 }
@@ -115,8 +115,8 @@ EOF
 	run bash --noprofile --norc <<'EOF'
 set -euo pipefail
 HOME="$(mktemp -d)"
-export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+export HOME DIGGER_TEST_MODE=1 DIGGER_SKIP_MAIN=1
+source "$PROJECT_ROOT/digger"
 show_brand_banner() { printf 'banner\n'; }
 show_menu_option() { printf '%s' "$2"; }
 MAIN_MENU_BANNER=""
@@ -133,8 +133,8 @@ EOF
 	run bash --noprofile --norc <<'EOF'
 set -euo pipefail
 HOME="$(mktemp -d)"
-export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-source "$PROJECT_ROOT/mole"
+export HOME DIGGER_TEST_MODE=1 DIGGER_SKIP_MAIN=1
+source "$PROJECT_ROOT/digger"
 show_brand_banner() { :; }
 show_main_menu() { :; }
 hide_cursor() { :; }
@@ -161,10 +161,10 @@ EOF
 	run bash --noprofile --norc <<'EOF'
 set -euo pipefail
 HOME="$(mktemp -d)"
-export HOME MOLE_TEST_MODE=1 MOLE_SKIP_MAIN=1
-mkdir -p "$HOME/.cache/mole"
-printf 'update available\n' > "$HOME/.cache/mole/update_message"
-source "$PROJECT_ROOT/mole"
+export HOME DIGGER_TEST_MODE=1 DIGGER_SKIP_MAIN=1
+mkdir -p "$HOME/.cache/digger"
+printf 'update available\n' > "$HOME/.cache/digger/update_message"
+source "$PROJECT_ROOT/digger"
 show_brand_banner() { :; }
 show_main_menu() { :; }
 hide_cursor() { :; }
@@ -180,17 +180,17 @@ EOF
 }
 
 @test "touchid status reports current configuration" {
-	run env HOME="$HOME" "$PROJECT_ROOT/mole" touchid status
+	run env HOME="$HOME" "$PROJECT_ROOT/digger" touchid status
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"Touch ID"* ]]
 }
 
-@test "mo optimize command is recognized" {
-	run bash -c "grep -q '\"optimize\")' '$PROJECT_ROOT/mole'"
+@test "digger optimize command is recognized" {
+	run bash -c "grep -q '\"optimize\")' '$PROJECT_ROOT/digger'"
 	[ "$status" -eq 0 ]
 }
 
-@test "mo analyze binary is valid" {
+@test "digger analyze binary is valid" {
 	if [[ -f "$PROJECT_ROOT/bin/analyze-go" ]]; then
 		[ -x "$PROJECT_ROOT/bin/analyze-go" ]
 		run file "$PROJECT_ROOT/bin/analyze-go"
@@ -200,35 +200,35 @@ EOF
 	fi
 }
 
-@test "mo clean --debug creates debug log file" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/mole" clean --dry-run
+@test "digger clean --debug creates debug log file" {
+	mkdir -p "$HOME/.config/digger"
+	run env HOME="$HOME" TERM="xterm-256color" DIGGER_TEST_MODE=1 DIG_DEBUG=1 "$PROJECT_ROOT/digger" clean --dry-run
 	[ "$status" -eq 0 ]
-	MOLE_OUTPUT="$output"
+	DIGGER_OUTPUT="$output"
 
-	DEBUG_LOG="$HOME/Library/Logs/mole/mole_debug_session.log"
+	DEBUG_LOG="$HOME/Library/Logs/digger/digger_debug_session.log"
 	[ -f "$DEBUG_LOG" ]
 
-	run grep "Mole Debug Session" "$DEBUG_LOG"
+	run grep "Digger Debug Session" "$DEBUG_LOG"
 	[ "$status" -eq 0 ]
 
-	[[ "$MOLE_OUTPUT" =~ "Debug session log saved to" ]]
+	[[ "$DIGGER_OUTPUT" =~ "Debug session log saved to" ]]
 }
 
-@test "mo clean without debug does not show debug log path" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=0 "$PROJECT_ROOT/mole" clean --dry-run
+@test "digger clean without debug does not show debug log path" {
+	mkdir -p "$HOME/.config/digger"
+	run env HOME="$HOME" TERM="xterm-256color" DIGGER_TEST_MODE=1 DIG_DEBUG=0 "$PROJECT_ROOT/digger" clean --dry-run
 	[ "$status" -eq 0 ]
 
 	[[ "$output" != *"Debug session log saved to"* ]]
 }
 
-@test "mo clean --debug logs system info" {
-	mkdir -p "$HOME/.config/mole"
-	run env HOME="$HOME" TERM="xterm-256color" MOLE_TEST_MODE=1 MO_DEBUG=1 "$PROJECT_ROOT/mole" clean --dry-run
+@test "digger clean --debug logs system info" {
+	mkdir -p "$HOME/.config/digger"
+	run env HOME="$HOME" TERM="xterm-256color" DIGGER_TEST_MODE=1 DIG_DEBUG=1 "$PROJECT_ROOT/digger" clean --dry-run
 	[ "$status" -eq 0 ]
 
-	DEBUG_LOG="$HOME/Library/Logs/mole/mole_debug_session.log"
+	DEBUG_LOG="$HOME/Library/Logs/digger/digger_debug_session.log"
 
 	run grep "User:" "$DEBUG_LOG"
 	[ "$status" -eq 0 ]
@@ -243,7 +243,7 @@ EOF
 auth       sufficient     pam_opendirectory.so
 EOF
 
-	run env MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
+	run env DIGGER_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"not configured"* ]]
 
@@ -251,7 +251,7 @@ EOF
 auth       sufficient     pam_tid.so
 EOF
 
-	run env MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
+	run env DIGGER_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" status
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"enabled"* ]]
 }
@@ -265,10 +265,10 @@ EOF
 	fake_bin="$HOME/fake-bin"
 	create_fake_utils "$fake_bin"
 
-	run env PATH="$fake_bin:$PATH" MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable
+	run env PATH="$fake_bin:$PATH" DIGGER_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable
 	[ "$status" -eq 0 ]
 	grep -q "pam_tid.so" "$pam_file"
-	[[ -f "${pam_file}.mole-backup" ]]
+	[[ -f "${pam_file}.digger-backup" ]]
 }
 
 @test "disable_touchid removes pam_tid line" {
@@ -281,7 +281,7 @@ EOF
 	fake_bin="$HOME/fake-bin-disable"
 	create_fake_utils "$fake_bin"
 
-	run env PATH="$fake_bin:$PATH" MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" disable
+	run env PATH="$fake_bin:$PATH" DIGGER_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" disable
 	[ "$status" -eq 0 ]
 	run grep "pam_tid.so" "$pam_file"
 	[ "$status" -ne 0 ]
@@ -293,7 +293,7 @@ EOF
 auth       sufficient     pam_opendirectory.so
 EOF
 
-	run env MOLE_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable --dry-run
+	run env DIGGER_PAM_SUDO_FILE="$pam_file" "$PROJECT_ROOT/bin/touchid.sh" enable --dry-run
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"DRY RUN MODE"* ]]
 
@@ -303,7 +303,7 @@ EOF
 
 # --- JSON output mode tests ---
 
-@test "mo analyze --json outputs valid JSON with expected fields" {
+@test "digger analyze --json outputs valid JSON with expected fields" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -326,7 +326,7 @@ assert isinstance(data['entries'], list), 'entries is not a list'
 "
 }
 
-@test "mo analyze --json entries contain required fields" {
+@test "digger analyze --json entries contain required fields" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -345,7 +345,7 @@ for entry in data['entries']:
 "
 }
 
-@test "mo analyze --json path reflects target directory" {
+@test "digger analyze --json path reflects target directory" {
 	if [[ ! -x "${ANALYZE_BIN:-}" ]]; then
 		skip "analyze binary not available (go not installed?)"
 	fi
@@ -361,7 +361,7 @@ assert data['path'] == '/tmp' or data['path'] == '/private/tmp', \
 "
 }
 
-@test "mo status --json outputs valid JSON with expected fields" {
+@test "digger status --json outputs valid JSON with expected fields" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -381,7 +381,7 @@ for key in ['cpu', 'memory', 'disks', 'health_score', 'host', 'uptime']:
 "
 }
 
-@test "mo status --json cpu section has expected structure" {
+@test "digger status --json cpu section has expected structure" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -399,7 +399,7 @@ assert isinstance(cpu['usage'], (int, float)), 'cpu usage is not a number'
 "
 }
 
-@test "mo status --json memory section has expected structure" {
+@test "digger status --json memory section has expected structure" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi
@@ -418,7 +418,7 @@ assert mem['total'] > 0, 'memory total should be positive'
 "
 }
 
-@test "mo status --json piped to stdout auto-detects JSON mode" {
+@test "digger status --json piped to stdout auto-detects JSON mode" {
 	if [[ ! -x "${STATUS_BIN:-}" ]]; then
 		skip "status binary not available (go not installed?)"
 	fi

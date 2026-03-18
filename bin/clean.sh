@@ -1,5 +1,5 @@
 #!/bin/bash
-# Mole - Clean command.
+# Digger - Clean command.
 # Runs cleanup modules with optional sudo.
 # Supports dry-run and whitelist.
 
@@ -22,11 +22,11 @@ source "$SCRIPT_DIR/../lib/clean/system.sh"
 source "$SCRIPT_DIR/../lib/clean/user.sh"
 
 SYSTEM_CLEAN=false
-DRY_RUN=false
+DRY_RUN=true
 PROTECT_FINDER_METADATA=false
 IS_M_SERIES=$([[ "$(uname -m)" == "arm64" ]] && echo "true" || echo "false")
 
-EXPORT_LIST_FILE="$HOME/.config/mole/clean-list.txt"
+EXPORT_LIST_FILE="$HOME/.config/digger/clean-list.txt"
 CURRENT_SECTION=""
 readonly PROTECTED_SW_DOMAINS=(
     "capcut.com"
@@ -36,7 +36,7 @@ readonly PROTECTED_SW_DOMAINS=(
 
 declare -a WHITELIST_PATTERNS=()
 WHITELIST_WARNINGS=()
-if [[ -f "$HOME/.config/mole/whitelist" ]]; then
+if [[ -f "$HOME/.config/digger/whitelist" ]]; then
     while IFS= read -r line; do
         # shellcheck disable=SC2295
         line="${line#"${line%%[![:space:]]*}"}"
@@ -87,7 +87,7 @@ if [[ -f "$HOME/.config/mole/whitelist" ]]; then
         fi
         [[ "$duplicate" == "true" ]] && continue
         WHITELIST_PATTERNS+=("$line")
-    done < "$HOME/.config/mole/whitelist"
+    done < "$HOME/.config/digger/whitelist"
 else
     WHITELIST_PATTERNS=("${DEFAULT_WHITELIST_PATTERNS[@]}")
 fi
@@ -142,9 +142,9 @@ note_activity() {
 register_dry_run_cleanup_target() {
     local path="$1"
     local identity
-    identity=$(mole_path_identity "$path")
+    identity=$(digger_path_identity "$path")
 
-    if [[ ${#DRY_RUN_SEEN_IDENTITIES[@]} -gt 0 ]] && mole_identity_in_list "$identity" "${DRY_RUN_SEEN_IDENTITIES[@]}"; then
+    if [[ ${#DRY_RUN_SEEN_IDENTITIES[@]} -gt 0 ]] && digger_identity_in_list "$identity" "${DRY_RUN_SEEN_IDENTITIES[@]}"; then
         return 1
     fi
 
@@ -368,13 +368,13 @@ safe_clean() {
     local total_count=0
     local skipped_count=0
     local removal_failed_count=0
-    local permission_start=${MOLE_PERMISSION_DENIED_COUNT:-0}
+    local permission_start=${DIGGER_PERMISSION_DENIED_COUNT:-0}
 
     local show_scan_feedback=false
     if [[ ${#targets[@]} -gt 20 && -t 1 ]]; then
         show_scan_feedback=true
         stop_section_spinner
-        MOLE_SPINNER_PREFIX="  " start_inline_spinner "Scanning ${#targets[@]} items..."
+        DIGGER_SPINNER_PREFIX="  " start_inline_spinner "Scanning ${#targets[@]} items..."
     fi
 
     local -a existing_paths=()
@@ -410,7 +410,7 @@ safe_clean() {
     debug_log "Cleaning: $description, ${#existing_paths[@]} items"
 
     # Enhanced debug output with risk level and details
-    if [[ "${MO_DEBUG:-}" == "1" && ${#existing_paths[@]} -gt 0 ]]; then
+    if [[ "${DIG_DEBUG:-}" == "1" && ${#existing_paths[@]} -gt 0 ]]; then
         # Determine risk level for this cleanup operation
         local risk_info
         risk_info=$(classify_cleanup_risk "$description" "${existing_paths[0]}")
@@ -454,7 +454,7 @@ safe_clean() {
     if [[ ${#existing_paths[@]} -gt 10 ]]; then
         show_spinner=true
         local total_paths=${#existing_paths[@]}
-        if [[ -t 1 ]]; then MOLE_SPINNER_PREFIX="  " start_inline_spinner "Scanning items..."; fi
+        if [[ -t 1 ]]; then DIGGER_SPINNER_PREFIX="  " start_inline_spinner "Scanning items..."; fi
     fi
 
     local cleaning_spinner_started=false
@@ -476,7 +476,7 @@ safe_clean() {
         # Heuristic: mostly files -> sequential stat is faster than subshells.
         if [[ $dir_count -lt 5 && ${#existing_paths[@]} -gt 20 ]]; then
             if [[ -t 1 && "$show_spinner" == "false" ]]; then
-                MOLE_SPINNER_PREFIX="  " start_inline_spinner "Scanning items..."
+                DIGGER_SPINNER_PREFIX="  " start_inline_spinner "Scanning items..."
                 show_spinner=true
             fi
 
@@ -525,7 +525,7 @@ safe_clean() {
                     pids+=($!)
                     idx=$((idx + 1))
 
-                    if ((${#pids[@]} >= MOLE_MAX_PARALLEL_JOBS)); then
+                    if ((${#pids[@]} >= DIGGER_MAX_PARALLEL_JOBS)); then
                         wait "${pids[0]}" 2> /dev/null || true
                         pids=("${pids[@]:1}")
                         completed=$((completed + 1))
@@ -552,7 +552,7 @@ safe_clean() {
         # Read results back in original order.
         # Start spinner for cleaning phase
         if [[ "$DRY_RUN" != "true" && ${#existing_paths[@]} -gt 0 && -t 1 ]]; then
-            MOLE_SPINNER_PREFIX="  " start_inline_spinner "Cleaning..."
+            DIGGER_SPINNER_PREFIX="  " start_inline_spinner "Cleaning..."
             cleaning_spinner_started=true
         fi
         idx=0
@@ -589,7 +589,7 @@ safe_clean() {
     else
         # Start spinner for cleaning phase (small batch)
         if [[ "$DRY_RUN" != "true" && ${#existing_paths[@]} -gt 0 && -t 1 ]]; then
-            MOLE_SPINNER_PREFIX="  " start_inline_spinner "Cleaning..."
+            DIGGER_SPINNER_PREFIX="  " start_inline_spinner "Cleaning..."
             cleaning_spinner_started=true
         fi
         local idx=0
@@ -628,7 +628,7 @@ safe_clean() {
         stop_inline_spinner
     fi
 
-    local permission_end=${MOLE_PERMISSION_DENIED_COUNT:-0}
+    local permission_end=${DIGGER_PERMISSION_DENIED_COUNT:-0}
     # Track permission failures in debug output (avoid noisy user warnings).
     if [[ $permission_end -gt $permission_start && $removed_any -eq 0 ]]; then
         debug_log "Permission denied while cleaning: $description"
@@ -723,7 +723,7 @@ safe_clean() {
 
 start_cleanup() {
     # Set current command for operation logging
-    export MOLE_CURRENT_COMMAND="clean"
+    export DIGGER_CURRENT_COMMAND="clean"
     log_operation_session_start "clean"
     DRY_RUN_SEEN_IDENTITIES=()
 
@@ -744,11 +744,11 @@ start_cleanup() {
 
         ensure_user_file "$EXPORT_LIST_FILE"
         cat > "$EXPORT_LIST_FILE" << EOF
-# Mole Cleanup Preview - $(date '+%Y-%m-%d %H:%M:%S')
+# Digger Cleanup Preview - $(date '+%Y-%m-%d %H:%M:%S')
 #
 # How to protect files:
-# 1. Copy any path below to ~/.config/mole/whitelist
-# 2. Run: mo clean --whitelist
+# 1. Copy any path below to ~/.config/digger/whitelist
+# 2. Run: digger clean --whitelist
 #
 # Example:
 #   /Users/*/Library/Caches/com.example.app
@@ -763,7 +763,7 @@ EOF
             echo ""
         else
             SYSTEM_CLEAN=false
-            echo -e "${GRAY}${ICON_WARNING} System caches need sudo, run ${NC}sudo -v && mo clean --dry-run${GRAY} for full preview${NC}"
+            echo -e "${GRAY}${ICON_WARNING} System caches need sudo, run ${NC}sudo -v && digger clean --dry-run${GRAY} for full preview${NC}"
             echo ""
         fi
         return
@@ -825,7 +825,7 @@ EOF
 perform_cleanup() {
     # Test mode skips expensive scans and returns minimal output.
     local test_mode_enabled=false
-    if [[ "${MOLE_TEST_MODE:-0}" == "1" ]]; then
+    if [[ "${DIGGER_TEST_MODE:-0}" == "1" ]]; then
         test_mode_enabled=true
         if [[ "$DRY_RUN" == "true" ]]; then
             echo -e "${YELLOW}Dry Run Mode${NC}, Preview only, no deletions"
@@ -1000,6 +1000,11 @@ perform_cleanup() {
     show_user_launch_agent_hint_notice
     end_section
 
+    # ===== 10b. Launch Agents & Daemons =====
+    start_section "Launch Agents & Daemons"
+    clean_launch_agents_and_daemons
+    end_section
+
     # ===== 11. Apple Silicon =====
     clean_apple_silicon_caches
 
@@ -1062,7 +1067,7 @@ perform_cleanup() {
             } >> "$EXPORT_LIST_FILE"
 
             summary_details+=("Detailed file list: ${GRAY}$EXPORT_LIST_FILE${NC}")
-            summary_details+=("Use ${GRAY}mo clean --whitelist${NC} to add protection rules")
+            summary_details+=("Use ${GRAY}digger clean --whitelist${NC} to add protection rules")
         else
             local summary_line="Space freed: ${GREEN}${freed_size_human}${NC}"
 
@@ -1123,11 +1128,15 @@ main() {
                 exit 0
                 ;;
             "--debug")
-                export MO_DEBUG=1
+                export DIG_DEBUG=1
                 ;;
             "--dry-run" | "-n")
                 DRY_RUN=true
-                export MOLE_DRY_RUN=1
+                export DIGGER_DRY_RUN=1
+                ;;
+            "--execute" | "-x")
+                DRY_RUN=false
+                unset DIGGER_DRY_RUN
                 ;;
             "--whitelist")
                 source "$SCRIPT_DIR/../lib/manage/whitelist.sh"

@@ -1,19 +1,19 @@
 <div align="center">
-  <h1>Mole</h1>
+  <h1>Digger</h1>
   <p><em>Deep clean and optimize your Mac.</em></p>
 </div>
 
 <p align="center">
-  <a href="https://github.com/tw93/mole/stargazers"><img src="https://img.shields.io/github/stars/tw93/mole?style=flat-square" alt="Stars"></a>
-  <a href="https://github.com/tw93/mole/releases"><img src="https://img.shields.io/github/v/tag/tw93/mole?label=version&style=flat-square" alt="Version"></a>
+  <a href="https://github.com/Mathias1879/digger/stargazers"><img src="https://img.shields.io/github/stars/Mathias1879/digger?style=flat-square" alt="Stars"></a>
+  <a href="https://github.com/Mathias1879/digger/releases"><img src="https://img.shields.io/github/v/tag/Mathias1879/digger?label=version&style=flat-square" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="License"></a>
-  <a href="https://github.com/tw93/mole/commits"><img src="https://img.shields.io/github/commit-activity/m/tw93/mole?style=flat-square" alt="Commits"></a>
+  <a href="https://github.com/Mathias1879/digger/commits"><img src="https://img.shields.io/github/commit-activity/m/Mathias1879/digger?style=flat-square" alt="Commits"></a>
   <a href="https://twitter.com/HiTw93"><img src="https://img.shields.io/badge/follow-Tw93-red?style=flat-square&logo=Twitter" alt="Twitter"></a>
   <a href="https://t.me/+GclQS9ZnxyI2ODQ1"><img src="https://img.shields.io/badge/chat-Telegram-blueviolet?style=flat-square&logo=Telegram" alt="Telegram"></a>
 </p>
 
 <p align="center">
-  <img src="https://cdn.tw93.fun/img/mole.jpeg" alt="Mole - 95.50GB freed" width="1000" />
+  <img src="https://cdn.tw93.fun/img/digger.jpeg" alt="Digger - 95.50GB freed" width="1000" />
 </p>
 
 ## Features
@@ -29,76 +29,76 @@
 **Install via Homebrew**
 
 ```bash
-brew install mole
+brew install digger
 ```
 
 **Or via script**
 
 ```bash
 # Optional args: -s latest for main branch code, -s 1.17.0 for specific version
-curl -fsSL https://raw.githubusercontent.com/tw93/mole/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mathias1879/digger/main/install.sh | bash
 ```
 
-> Note: Mole is built for macOS. An experimental Windows version is available in the [windows branch](https://github.com/tw93/Mole/tree/windows) for early adopters.
+> Note: Digger is built for macOS. An experimental Windows version is available in the [windows branch](https://github.com/Mathias1879/digger/tree/windows) for early adopters.
 
 **Run**
 
 ```bash
-mo                           # Interactive menu
-mo clean                     # Deep cleanup
-mo uninstall                 # Remove apps + leftovers
-mo optimize                  # Refresh caches & services
-mo analyze                   # Visual disk explorer
-mo status                    # Live system health dashboard
-mo purge                     # Clean project build artifacts
-mo installer                 # Find and remove installer files
+digger                           # Interactive menu
+digger clean                     # Deep cleanup
+digger uninstall                 # Remove apps + leftovers
+digger optimize                  # Refresh caches & services
+digger analyze                   # Visual disk explorer
+digger status                    # Live system health dashboard
+digger purge                     # Clean project build artifacts
+digger installer                 # Find and remove installer files
 
-mo touchid                   # Configure Touch ID for sudo
-mo completion                # Set up shell tab completion
-mo update                    # Update Mole
-mo update --nightly          # Update to latest unreleased main build, script install only
-mo remove                    # Remove Mole from system
-mo --help                    # Show help
-mo --version                 # Show installed version
+digger touchid                   # Configure Touch ID for sudo
+digger completion                # Set up shell tab completion
+digger update                    # Update Digger
+digger update --nightly          # Update to latest unreleased main build, script install only
+digger remove                    # Remove Digger from system
+digger --help                    # Show help
+digger --version                 # Show installed version
 ```
 
 **Preview safely**
 
 ```bash
-mo clean --dry-run
-mo uninstall --dry-run
-mo purge --dry-run
+digger clean --dry-run
+digger uninstall --dry-run
+digger purge --dry-run
 
 # Also works with: optimize, installer, remove, completion, touchid enable
-mo clean --dry-run --debug   # Preview + detailed logs
-mo optimize --whitelist      # Manage protected optimization rules
-mo clean --whitelist         # Manage protected caches
-mo purge --paths             # Configure project scan directories
-mo analyze /Volumes          # Analyze external drives only
+digger clean --dry-run --debug   # Preview + detailed logs
+digger optimize --whitelist      # Manage protected optimization rules
+digger clean --whitelist         # Manage protected caches
+digger purge --paths             # Configure project scan directories
+digger analyze /Volumes          # Analyze external drives only
 ```
 
 ## Security & Safety Design
 
-Mole is a local system maintenance tool, and some commands can perform destructive local operations.
+Digger is a local system maintenance tool, and some commands can perform destructive local operations.
 
-Mole uses safety-first defaults: path validation, protected-directory rules, conservative cleanup boundaries, and explicit confirmation for higher-risk actions. When risk or uncertainty is high, Mole skips, refuses, or requires stronger confirmation rather than broadening deletion scope.
+Digger uses safety-first defaults: path validation, protected-directory rules, conservative cleanup boundaries, and explicit confirmation for higher-risk actions. When risk or uncertainty is high, Digger skips, refuses, or requires stronger confirmation rather than broadening deletion scope.
 
-`mo analyze` is safer for ad hoc cleanup because it moves files to Trash through Finder instead of deleting them directly.
+`digger analyze` is safer for ad hoc cleanup because it moves files to Trash through Finder instead of deleting them directly.
 
 Review [SECURITY.md](SECURITY.md) and [SECURITY_AUDIT.md](SECURITY_AUDIT.md) for reporting guidance, safety boundaries, and current limitations.
 
 ## Tips
 
-- Video tutorial: Watch the [Mole tutorial video](https://www.youtube.com/watch?v=UEe9-w4CcQ0), thanks to PAPAYA 電腦教室.
-- Safety and logs: `clean`, `uninstall`, `purge`, `installer`, and `remove` are destructive. Review with `--dry-run` first, and add `--debug` when needed. File operations are logged to `~/.config/mole/operations.log`. Disable with `MO_NO_OPLOG=1`. Review [SECURITY.md](SECURITY.md) and [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
-- Navigation: Mole supports arrow keys and Vim bindings `h/j/k/l`.
+- Video tutorial: Watch the [Digger tutorial video](https://www.youtube.com/watch?v=UEe9-w4CcQ0), thanks to PAPAYA 電腦教室.
+- Safety and logs: `clean`, `uninstall`, `purge`, `installer`, and `remove` are destructive. Review with `--dry-run` first, and add `--debug` when needed. File operations are logged to `~/.config/digger/operations.log`. Disable with `DIG_NO_OPLOG=1`. Review [SECURITY.md](SECURITY.md) and [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+- Navigation: Digger supports arrow keys and Vim bindings `h/j/k/l`.
 
 ## Features in Detail
 
 ### Deep System Cleanup
 
 ```bash
-$ mo clean
+$ digger clean
 
 Scanning cache directories...
 
@@ -114,12 +114,12 @@ Space freed: 95.5GB | Free space now: 223.5GB
 ====================================================================
 ```
 
-Note: In `mo clean` -> Developer tools, Mole removes unused CoreSimulator `Volumes/Cryptex` entries and skips `IN_USE` items.
+Note: In `digger clean` -> Developer tools, Digger removes unused CoreSimulator `Volumes/Cryptex` entries and skips `IN_USE` items.
 
 ### Smart App Uninstaller
 
 ```bash
-$ mo uninstall
+$ digger uninstall
 
 Select Apps to Remove
 ═══════════════════════════
@@ -143,7 +143,7 @@ Space freed: 12.8GB
 ### System Optimization
 
 ```bash
-$ mo optimize
+$ digger optimize
 
 System: 5/32 GB RAM | 333/460 GB Disk (72%) | Uptime 6d
 
@@ -158,15 +158,15 @@ System: 5/32 GB RAM | 333/460 GB Disk (72%) | Uptime 6d
 System optimization completed
 ====================================================================
 
-Use `mo optimize --whitelist` to exclude specific optimizations.
+Use `digger optimize --whitelist` to exclude specific optimizations.
 ```
 
 ### Disk Space Analyzer
 
-> Note: By default, Mole skips external drives under `/Volumes` for faster startup. To inspect them, run `mo analyze /Volumes` or a specific mount path.
+> Note: By default, Digger skips external drives under `/Volumes` for faster startup. To inspect them, run `digger analyze /Volumes` or a specific mount path.
 
 ```bash
-$ mo analyze
+$ digger analyze
 
 Analyze Disk  ~/Documents  |  Total: 156.8GB
 
@@ -184,9 +184,9 @@ Analyze Disk  ~/Documents  |  Total: 156.8GB
 Real-time dashboard with health score, hardware info, and performance metrics.
 
 ```bash
-$ mo status
+$ digger status
 
-Mole Status  Health ● 92  MacBook Pro · M4 Pro · 32GB · macOS 14.5
+Digger Status  Health ● 92  MacBook Pro · M4 Pro · 32GB · macOS 14.5
 
 ⚙ CPU                                    ▦ Memory
 Total   ████████████░░░░░░░  45.2%       Used    ███████████░░░░░░░  58.4%
@@ -208,17 +208,17 @@ Proxy   HTTP · 192.168.1.100             Terminal   ▮▯▯▯▯  12.5%
 
 Health score is based on CPU, memory, disk, temperature, and I/O load, with color-coded ranges.
 
-Shortcuts: In `mo status`, press `k` to toggle the cat and save the preference, and `q` to quit.
+Shortcuts: In `digger status`, press `k` to toggle the cat and save the preference, and `q` to quit.
 
 #### Machine-Readable Output
 
-Both `mo analyze` and `mo status` support a `--json` flag for scripting and automation.
+Both `digger analyze` and `digger status` support a `--json` flag for scripting and automation.
 
-`mo status` also auto-detects when its output is piped (not a terminal) and switches to JSON automatically.
+`digger status` also auto-detects when its output is piped (not a terminal) and switches to JSON automatically.
 
 ```bash
 # Disk analysis as JSON
-$ mo analyze --json ~/Documents
+$ digger analyze --json ~/Documents
 {
   "path": "/Users/you/Documents",
   "entries": [
@@ -230,7 +230,7 @@ $ mo analyze --json ~/Documents
 }
 
 # System status as JSON
-$ mo status --json
+$ digger status --json
 {
   "host": "MacBook-Pro",
   "health_score": 92,
@@ -242,7 +242,7 @@ $ mo status --json
 }
 
 # Auto-detected JSON when piped
-$ mo status | jq '.health_score'
+$ digger status | jq '.health_score'
 92
 ```
 
@@ -251,7 +251,7 @@ $ mo status | jq '.health_score'
 Clean old build artifacts such as `node_modules`, `target`, `build`, and `dist` to free up disk space.
 
 ```bash
-mo purge
+digger purge
 
 Select Categories to Clean - 18.5GB (8 selected)
 
@@ -273,7 +273,7 @@ Select Categories to Clean - 18.5GB (8 selected)
 <details>
 <summary><strong>Custom Scan Paths</strong></summary>
 
-Run `mo purge --paths` to configure scan directories, or edit `~/.config/mole/purge_paths` directly:
+Run `digger purge --paths` to configure scan directories, or edit `~/.config/digger/purge_paths` directly:
 
 ```shell
 ~/Documents/MyProjects
@@ -281,7 +281,7 @@ Run `mo purge --paths` to configure scan directories, or edit `~/.config/mole/pu
 ~/Work/ClientB
 ```
 
-When custom paths are configured, Mole scans only those directories. Otherwise, it uses defaults like `~/Projects`, `~/GitHub`, and `~/dev`.
+When custom paths are configured, Digger scans only those directories. Otherwise, it uses defaults like `~/Projects`, `~/GitHub`, and `~/dev`.
 
 </details>
 
@@ -290,7 +290,7 @@ When custom paths are configured, Mole scans only those directories. Otherwise, 
 Find and remove large installer files across Downloads, Desktop, Homebrew caches, iCloud, and Mail. Each file is labeled by source.
 
 ```bash
-mo installer
+digger installer
 
 Select Installers to Remove - 3.8GB (5 selected)
 
@@ -304,13 +304,13 @@ Select Installers to Remove - 3.8GB (5 selected)
 
 ## Quick Launchers
 
-Launch Mole commands from Raycast or Alfred:
+Launch Digger commands from Raycast or Alfred:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tw93/Mole/main/scripts/setup-quick-launchers.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Mathias1879/Digger/main/scripts/setup-quick-launchers.sh | bash
 ```
 
-Adds 5 commands: `Mole Clean`, `Mole Uninstall`, `Mole Optimize`, `Mole Analyze`, `Mole Status`.
+Adds 5 commands: `Digger Clean`, `Digger Uninstall`, `Digger Optimize`, `Digger Analyze`, `Digger Status`.
 
 ### Raycast Setup
 
@@ -321,35 +321,35 @@ After running the script, complete these steps in Raycast:
 3. Click **"Add Script Directory"** (or **"+"**)
 4. Add path: `~/Library/Application Support/Raycast/script-commands`
 5. Search in Raycast for: **"Reload Script Directories"** and run it
-6. Done! Search for `Mole Clean` or `clean`, `Mole Optimize`, or `Mole Status` to use the commands
+6. Done! Search for `Digger Clean` or `clean`, `Digger Optimize`, or `Digger Status` to use the commands
 
 > **Note**: The script creates the commands, but Raycast still requires a one-time manual script directory setup.
 
 ### Terminal Detection
 
-Mole auto-detects your terminal app. iTerm2 has known compatibility issues. We highly recommend [Kaku](https://github.com/tw93/Kaku). Other good options are Alacritty, kitty, WezTerm, Ghostty, and Warp. To override, set `MO_LAUNCHER_APP=<name>`.
+Digger auto-detects your terminal app. iTerm2 has known compatibility issues. We highly recommend [Kaku](https://github.com/tw93/Kaku). Other good options are Alacritty, kitty, WezTerm, Ghostty, and Warp. To override, set `MO_LAUNCHER_APP=<name>`.
 
 ## Community Love
 
-Thanks to everyone who helped build Mole. Go follow them. ❤️
+Thanks to everyone who helped build Digger. Go follow them. ❤️
 
-<a href="https://github.com/tw93/Mole/graphs/contributors">
+<a href="https://github.com/Mathias1879/digger/graphs/contributors">
   <img src="./CONTRIBUTORS.svg?v=2" width="1000" />
 </a>
 
 <br/><br/>
-Real feedback from users who shared Mole on X.
+Real feedback from users who shared Digger on X.
 
-<img src="https://cdn.tw93.fun/pic/lovemole.jpeg" alt="Community feedback on Mole" width="1000" />
+<img src="https://cdn.tw93.fun/pic/lovemole.jpeg" alt="Community feedback on Digger" width="1000" />
 
 ## Support
 
-- If Mole helped you, star the repo or [share it](https://twitter.com/intent/tweet?url=https://github.com/tw93/Mole&text=Mole%20-%20Deep%20clean%20and%20optimize%20your%20Mac.) with friends.
+- If Digger helped you, star the repo or [share it](https://twitter.com/intent/tweet?url=https://github.com/Mathias1879/digger&text=Digger%20-%20Deep%20clean%20and%20optimize%20your%20Mac.) with friends.
 - Got ideas or bugs? Read the [Contributing Guide](CONTRIBUTING.md) and open an issue or PR.
-- Like Mole? <a href="https://miaoyan.app/cats.html?name=Mole" target="_blank">Buy Tw93 a Coke</a> to support the project. 🥤 Supporters are below.
+- Like Digger? <a href="https://miaoyan.app/cats.html?name=Digger" target="_blank">Buy Tw93 a Coke</a> to support the project. 🥤 Supporters are below.
 
-<a href="https://miaoyan.app/cats.html?name=Mole"><img src="https://miaoyan.app/assets/sponsors.svg" width="1000" loading="lazy" /></a>
+<a href="https://miaoyan.app/cats.html?name=Digger"><img src="https://miaoyan.app/assets/sponsors.svg" width="1000" loading="lazy" /></a>
 
 ## License
 
-MIT License. Feel free to use Mole and contribute.
+MIT License. Feel free to use Digger and contribute.

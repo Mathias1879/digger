@@ -162,7 +162,7 @@ EOF
     touch -t 202402010000 "$doc_root/DeveloperDocumentation.index"
     touch -t 202401010000 "$doc_root/DeveloperDocumentation-16.0.index"
 
-    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_XCODE_DOCUMENTATION_CACHE_DIR="$doc_root" bash --noprofile --norc <<'EOF'
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DIGGER_XCODE_DOCUMENTATION_CACHE_DIR="$doc_root" bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/dev.sh"
@@ -188,7 +188,7 @@ EOF
     touch "$doc_root/DeveloperDocumentation.index"
     touch "$doc_root/DeveloperDocumentation-16.0.index"
 
-    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_XCODE_DOCUMENTATION_CACHE_DIR="$doc_root" bash --noprofile --norc <<'EOF'
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DIGGER_XCODE_DOCUMENTATION_CACHE_DIR="$doc_root" bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/dev.sh"
@@ -242,7 +242,7 @@ safe_clean() {
     done
     echo "$target"
 }
-MOLE_JETBRAINS_TOOLBOX_KEEP=1
+DIGGER_JETBRAINS_TOOLBOX_KEEP=1
 clean_dev_jetbrains_toolbox
 EOF
 
@@ -263,7 +263,7 @@ source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/dev.sh"
 note_activity() { :; }
 safe_clean() { echo "$1"; }
-MOLE_JETBRAINS_TOOLBOX_KEEP=1
+DIGGER_JETBRAINS_TOOLBOX_KEEP=1
 clean_dev_jetbrains_toolbox
 EOF
 
@@ -278,7 +278,7 @@ EOF
     mkdir -p "$volumes_root/in-use-runtime" "$volumes_root/unused-runtime"
     mkdir -p "$cryptex_root"
 
-    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" MOLE_XCODE_SIM_RUNTIME_VOLUMES_ROOT="$volumes_root" MOLE_XCODE_SIM_RUNTIME_CRYPTEX_ROOT="$cryptex_root" bash --noprofile --norc <<'EOF'
+    run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" DIGGER_XCODE_SIM_RUNTIME_VOLUMES_ROOT="$volumes_root" DIGGER_XCODE_SIM_RUNTIME_CRYPTEX_ROOT="$cryptex_root" bash --noprofile --norc <<'EOF'
 set -euo pipefail
 source "$PROJECT_ROOT/lib/core/common.sh"
 source "$PROJECT_ROOT/lib/clean/dev.sh"
@@ -292,7 +292,7 @@ has_sudo_session() { return 0; }
 is_path_whitelisted() { return 1; }
 should_protect_path() { return 1; }
 _sim_runtime_mount_points() {
-    printf '%s\n' "$MOLE_XCODE_SIM_RUNTIME_VOLUMES_ROOT/in-use-runtime"
+    printf '%s\n' "$DIGGER_XCODE_SIM_RUNTIME_VOLUMES_ROOT/in-use-runtime"
 }
 _sim_runtime_size_kb() {
     local target_path="$1"

@@ -91,7 +91,7 @@ note_activity() { :; }
 run_with_timeout() { shift; "$@"; }
 npm() {
     if [[ "$1" == "config" && "$2" == "get" && "$3" == "cache" ]]; then
-        echo "/tmp/mole-custom-npm-cache"
+        echo "/tmp/digger-custom-npm-cache"
         return 0
     fi
     return 0
@@ -101,10 +101,10 @@ EOF
 
     [ "$status" -eq 0 ]
     [[ "$output" == *"npm cache directory|$HOME/.npm/_cacache/*"* ]]
-    [[ "$output" == *"npm cache directory (custom path)|/tmp/mole-custom-npm-cache/_cacache/*"* ]]
-    [[ "$output" == *"npm npx cache (custom path)|/tmp/mole-custom-npm-cache/_npx/*"* ]]
-    [[ "$output" == *"npm logs (custom path)|/tmp/mole-custom-npm-cache/_logs/*"* ]]
-    [[ "$output" == *"npm prebuilds (custom path)|/tmp/mole-custom-npm-cache/_prebuilds/*"* ]]
+    [[ "$output" == *"npm cache directory (custom path)|/tmp/digger-custom-npm-cache/_cacache/*"* ]]
+    [[ "$output" == *"npm npx cache (custom path)|/tmp/digger-custom-npm-cache/_npx/*"* ]]
+    [[ "$output" == *"npm logs (custom path)|/tmp/digger-custom-npm-cache/_logs/*"* ]]
+    [[ "$output" == *"npm prebuilds (custom path)|/tmp/digger-custom-npm-cache/_prebuilds/*"* ]]
 }
 
 @test "clean_dev_npm falls back to default cache when npm path is invalid" {

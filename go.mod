@@ -1,4 +1,4 @@
-module github.com/tw93/mole
+module github.com/Mathias1879/digger
 
 go 1.25.0
 

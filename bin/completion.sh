@@ -7,29 +7,29 @@ source "$ROOT_DIR/lib/core/common.sh"
 source "$ROOT_DIR/lib/core/commands.sh"
 
 command_names=()
-for entry in "${MOLE_COMMANDS[@]}"; do
+for entry in "${DIGGER_COMMANDS[@]}"; do
     command_names+=("${entry%%:*}")
 done
 command_words="${command_names[*]}"
 
 emit_zsh_subcommands() {
-    for entry in "${MOLE_COMMANDS[@]}"; do
+    for entry in "${DIGGER_COMMANDS[@]}"; do
         printf "        '%s:%s'\n" "${entry%%:*}" "${entry#*:}"
     done
 }
 
 emit_fish_completions() {
     local cmd="$1"
-    for entry in "${MOLE_COMMANDS[@]}"; do
+    for entry in "${DIGGER_COMMANDS[@]}"; do
         local name="${entry%%:*}"
         local desc="${entry#*:}"
-        printf 'complete -c %s -n "__fish_mole_no_subcommand" -a %s -d "%s"\n' "$cmd" "$name" "$desc"
+        printf 'complete -c %s -n "__fish_digger_no_subcommand" -a %s -d "%s"\n' "$cmd" "$name" "$desc"
     done
 
     printf '\n'
-    printf 'complete -c %s -n "not __fish_mole_no_subcommand" -a bash -d "generate bash completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
-    printf 'complete -c %s -n "not __fish_mole_no_subcommand" -a zsh -d "generate zsh completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
-    printf 'complete -c %s -n "not __fish_mole_no_subcommand" -a fish -d "generate fish completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
+    printf 'complete -c %s -n "not __fish_digger_no_subcommand" -a bash -d "generate bash completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
+    printf 'complete -c %s -n "not __fish_digger_no_subcommand" -a zsh -d "generate zsh completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
+    printf 'complete -c %s -n "not __fish_digger_no_subcommand" -a fish -d "generate fish completion" -n "__fish_see_subcommand_path completion"\n' "$cmd"
 }
 
 if [[ $# -gt 0 ]]; then
@@ -37,7 +37,7 @@ if [[ $# -gt 0 ]]; then
     for arg in "$@"; do
         case "$arg" in
             "--dry-run" | "-n")
-                export MOLE_DRY_RUN=1
+                export DIGGER_DRY_RUN=1
                 ;;
             *)
                 normalized_args+=("$arg")
@@ -53,7 +53,7 @@ fi
 
 # Auto-install mode when run without arguments
 if [[ $# -eq 0 ]]; then
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
         echo -e "${YELLOW}${ICON_DRY_RUN} DRY RUN MODE${NC}, shell config files will not be modified"
         echo ""
     fi
@@ -65,10 +65,10 @@ if [[ $# -eq 0 ]]; then
     fi
 
     completion_name=""
-    if command -v mole > /dev/null 2>&1; then
-        completion_name="mole"
-    elif command -v mo > /dev/null 2>&1; then
-        completion_name="mo"
+    if command -v digger > /dev/null 2>&1; then
+        completion_name="digger"
+    elif command -v digger > /dev/null 2>&1; then
+        completion_name="digger"
     fi
 
     case "$current_shell" in
@@ -90,21 +90,21 @@ if [[ $# -eq 0 ]]; then
             ;;
         *)
             log_error "Unsupported shell: $current_shell"
-            echo "  mole completion <bash|zsh|fish>"
+            echo "  digger completion <bash|zsh|fish>"
             exit 1
             ;;
     esac
 
     if [[ -z "$completion_name" ]]; then
-        if [[ -f "$config_file" ]] && grep -Eq "(^# Mole shell completion$|(mole|mo)[[:space:]]+completion)" "$config_file" 2> /dev/null; then
-            if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+        if [[ -f "$config_file" ]] && grep -Eq "(^# Digger shell completion$|(digger|digger)[[:space:]]+completion)" "$config_file" 2> /dev/null; then
+            if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
                 echo -e "${GRAY}${ICON_REVIEW} [DRY RUN] Would remove stale completion entries from $config_file${NC}"
                 echo ""
             else
                 original_mode=""
                 original_mode="$(stat -f '%Mp%Lp' "$config_file" 2> /dev/null || true)"
                 temp_file="$(mktemp)"
-                grep -Ev "(^# Mole shell completion$|(mole|mo)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
+                grep -Ev "(^# Digger shell completion$|(digger|digger)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
                 mv "$temp_file" "$config_file"
                 if [[ -n "$original_mode" ]]; then
                     chmod "$original_mode" "$config_file" 2> /dev/null || true
@@ -113,13 +113,13 @@ if [[ $# -eq 0 ]]; then
                 echo ""
             fi
         fi
-        log_error "mole not found in PATH, install Mole before enabling completion"
+        log_error "digger not found in PATH, install Digger before enabling completion"
         exit 1
     fi
 
     # Check if already installed and normalize to latest line
-    if [[ -f "$config_file" ]] && grep -Eq "(mole|mo)[[:space:]]+completion" "$config_file" 2> /dev/null; then
-        if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+    if [[ -f "$config_file" ]] && grep -Eq "(digger|digger)[[:space:]]+completion" "$config_file" 2> /dev/null; then
+        if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
             echo -e "${GRAY}${ICON_REVIEW} [DRY RUN] Would normalize completion entry in $config_file${NC}"
             echo ""
             exit 0
@@ -128,14 +128,14 @@ if [[ $# -eq 0 ]]; then
         original_mode=""
         original_mode="$(stat -f '%Mp%Lp' "$config_file" 2> /dev/null || true)"
         temp_file="$(mktemp)"
-        grep -Ev "(^# Mole shell completion$|(mole|mo)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
+        grep -Ev "(^# Digger shell completion$|(digger|digger)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
         mv "$temp_file" "$config_file"
         if [[ -n "$original_mode" ]]; then
             chmod "$original_mode" "$config_file" 2> /dev/null || true
         fi
         {
             echo ""
-            echo "# Mole shell completion"
+            echo "# Digger shell completion"
             echo "$completion_line"
         } >> "$config_file"
         echo ""
@@ -149,7 +149,7 @@ if [[ $# -eq 0 ]]; then
     echo -e "${GRAY}Will add to ${config_file}:${NC}"
     echo "  $completion_line"
     echo ""
-    if [[ "${MOLE_DRY_RUN:-0}" == "1" ]]; then
+    if [[ "${DIGGER_DRY_RUN:-0}" == "1" ]]; then
         echo -e "${GREEN}${ICON_SUCCESS}${NC} Dry run complete, no changes made"
         exit 0
     fi
@@ -177,12 +177,12 @@ if [[ $# -eq 0 ]]; then
         touch "$config_file"
     fi
 
-    # Remove previous Mole completion lines to avoid duplicates
+    # Remove previous Digger completion lines to avoid duplicates
     if [[ -f "$config_file" ]]; then
         original_mode=""
         original_mode="$(stat -f '%Mp%Lp' "$config_file" 2> /dev/null || true)"
         temp_file="$(mktemp)"
-        grep -Ev "(^# Mole shell completion$|(mole|mo)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
+        grep -Ev "(^# Digger shell completion$|(digger|digger)[[:space:]]+completion)" "$config_file" > "$temp_file" || true
         mv "$temp_file" "$config_file"
         if [[ -n "$original_mode" ]]; then
             chmod "$original_mode" "$config_file" 2> /dev/null || true
@@ -192,7 +192,7 @@ if [[ $# -eq 0 ]]; then
     # Add completion line
     {
         echo ""
-        echo "# Mole shell completion"
+        echo "# Digger shell completion"
         echo "$completion_line"
     } >> "$config_file"
 
@@ -207,7 +207,7 @@ fi
 case "$1" in
     bash)
         cat << EOF
-_mole_completions()
+_digger_completions()
 {
     local cur_word prev_word
     cur_word="\${COMP_WORDS[\$COMP_CWORD]}"
@@ -227,11 +227,11 @@ _mole_completions()
     fi
 }
 
-complete -F _mole_completions mole mo
+complete -F _digger_completions digger digger
 EOF
         ;;
     zsh)
-        printf '#compdef mole mo\n\n'
+        printf '#compdef digger digger\n\n'
         printf '_mole() {\n'
         printf '    local -a subcommands\n'
         printf '    subcommands=(\n'
@@ -239,14 +239,14 @@ EOF
         printf '    )\n'
         printf "    _describe 'subcommand' subcommands\n"
         printf '}\n\n'
-        printf 'compdef _mole mole mo\n'
+        printf 'compdef _mole digger digger\n'
         ;;
     fish)
-        printf '# Completions for mole\n'
-        emit_fish_completions mole
-        printf '\n# Completions for mo (alias)\n'
-        emit_fish_completions mo
-        printf '\nfunction __fish_mole_no_subcommand\n'
+        printf '# Completions for digger\n'
+        emit_fish_completions digger
+        printf '\n# Completions for digger (alias)\n'
+        emit_fish_completions digger
+        printf '\nfunction __fish_digger_no_subcommand\n'
         printf '    for i in (commandline -opc)\n'
         # shellcheck disable=SC2016
         printf '        if contains -- $i %s\n' "$command_words"
@@ -261,31 +261,31 @@ EOF
         ;;
     *)
         cat << 'EOF'
-Usage: mole completion [bash|zsh|fish]
+Usage: digger completion [bash|zsh|fish]
 
-Setup shell tab completion for mole and mo commands.
+Setup shell tab completion for digger and digger commands.
 
 Auto-install:
-  mole completion              # Auto-detect shell and install
-  mole completion --dry-run    # Preview config changes without writing files
+  digger completion              # Auto-detect shell and install
+  digger completion --dry-run    # Preview config changes without writing files
 
 Manual install:
-  mole completion bash         # Generate bash completion script
-  mole completion zsh          # Generate zsh completion script
-  mole completion fish         # Generate fish completion script
+  digger completion bash         # Generate bash completion script
+  digger completion zsh          # Generate zsh completion script
+  digger completion fish         # Generate fish completion script
 
 Examples:
   # Auto-install (recommended)
-  mole completion
+  digger completion
 
   # Manual install - Bash
-  eval "$(mole completion bash)"
+  eval "$(digger completion bash)"
 
   # Manual install - Zsh
-  eval "$(mole completion zsh)"
+  eval "$(digger completion zsh)"
 
   # Manual install - Fish
-  mole completion fish | source
+  digger completion fish | source
 EOF
         exit 1
         ;;

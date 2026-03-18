@@ -358,11 +358,11 @@ EOF
 
 @test "remove_mole deletes manual binaries and caches" {
 	mkdir -p "$HOME/.local/bin"
-	touch "$HOME/.local/bin/mole"
-	touch "$HOME/.local/bin/mo"
-	mkdir -p "$HOME/.config/mole" "$HOME/.cache/mole"
+	touch "$HOME/.local/bin/digger"
+	touch "$HOME/.local/bin/digger"
+	mkdir -p "$HOME/.config/digger" "$HOME/.cache/digger"
 
-	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 bash --noprofile --norc <<'EOF'
+	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" DIGGER_TEST_MODE=1 bash --noprofile --norc <<'EOF'
 set -euo pipefail
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
@@ -394,66 +394,66 @@ sudo() {
     return 0
 }
 export -f start_inline_spinner stop_inline_spinner rm sudo
-printf '\n' | "$PROJECT_ROOT/mole" remove
+printf '\n' | "$PROJECT_ROOT/digger" remove
 EOF
 
 	[ "$status" -eq 0 ]
-	[ ! -f "$HOME/.local/bin/mole" ]
-	[ ! -f "$HOME/.local/bin/mo" ]
-	[ ! -d "$HOME/.config/mole" ]
-	[ ! -d "$HOME/.cache/mole" ]
+	[ ! -f "$HOME/.local/bin/digger" ]
+	[ ! -f "$HOME/.local/bin/digger" ]
+	[ ! -d "$HOME/.config/digger" ]
+	[ ! -d "$HOME/.cache/digger" ]
 }
 
 @test "remove_mole dry-run keeps manual binaries and caches" {
 	mkdir -p "$HOME/.local/bin"
-	touch "$HOME/.local/bin/mole"
-	touch "$HOME/.local/bin/mo"
-	mkdir -p "$HOME/.config/mole" "$HOME/.cache/mole"
+	touch "$HOME/.local/bin/digger"
+	touch "$HOME/.local/bin/digger"
+	mkdir -p "$HOME/.config/digger" "$HOME/.cache/digger"
 
-	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" MOLE_TEST_MODE=1 bash --noprofile --norc <<'EOF'
+	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="/usr/bin:/bin" DIGGER_TEST_MODE=1 bash --noprofile --norc <<'EOF'
 set -euo pipefail
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
 export -f start_inline_spinner stop_inline_spinner
-printf '\n' | "$PROJECT_ROOT/mole" remove --dry-run
+printf '\n' | "$PROJECT_ROOT/digger" remove --dry-run
 EOF
 
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"DRY RUN MODE"* ]]
-	[ -f "$HOME/.local/bin/mole" ]
-	[ -f "$HOME/.local/bin/mo" ]
-	[ -d "$HOME/.config/mole" ]
-	[ -d "$HOME/.cache/mole" ]
+	[ -f "$HOME/.local/bin/digger" ]
+	[ -f "$HOME/.local/bin/digger" ]
+	[ -d "$HOME/.config/digger" ]
+	[ -d "$HOME/.cache/digger" ]
 }
 
 @test "remove_mole test mode ignores PATH installs outside test HOME" {
-	mkdir -p "$HOME/.local/bin" "$HOME/.config/mole" "$HOME/.cache/mole"
-	touch "$HOME/.local/bin/mole"
-	touch "$HOME/.local/bin/mo"
+	mkdir -p "$HOME/.local/bin" "$HOME/.config/digger" "$HOME/.cache/digger"
+	touch "$HOME/.local/bin/digger"
+	touch "$HOME/.local/bin/digger"
 
 	fake_global_bin="$(mktemp -d "${BATS_TEST_DIRNAME}/tmp-remove-path.XXXXXX")"
-	touch "$fake_global_bin/mole"
-	touch "$fake_global_bin/mo"
+	touch "$fake_global_bin/digger"
+	touch "$fake_global_bin/digger"
 	cat > "$fake_global_bin/brew" <<'EOF'
 #!/bin/bash
 exit 0
 EOF
 	chmod +x "$fake_global_bin/brew"
 
-	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="$fake_global_bin:/usr/bin:/bin" MOLE_TEST_MODE=1 bash --noprofile --norc <<'EOF'
+	run env HOME="$HOME" PROJECT_ROOT="$PROJECT_ROOT" PATH="$fake_global_bin:/usr/bin:/bin" DIGGER_TEST_MODE=1 bash --noprofile --norc <<'EOF'
 set -euo pipefail
 start_inline_spinner() { :; }
 stop_inline_spinner() { :; }
 export -f start_inline_spinner stop_inline_spinner
-printf '\n' | "$PROJECT_ROOT/mole" remove --dry-run
+printf '\n' | "$PROJECT_ROOT/digger" remove --dry-run
 EOF
 
 	rm -rf "$fake_global_bin"
 
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"$HOME/.local/bin/mole"* ]]
-	[[ "$output" == *"$HOME/.local/bin/mo"* ]]
-	[[ "$output" != *"$fake_global_bin/mole"* ]]
-	[[ "$output" != *"$fake_global_bin/mo"* ]]
-	[[ "$output" != *"brew uninstall --force mole"* ]]
+	[[ "$output" == *"$HOME/.local/bin/digger"* ]]
+	[[ "$output" == *"$HOME/.local/bin/digger"* ]]
+	[[ "$output" != *"$fake_global_bin/digger"* ]]
+	[[ "$output" != *"$fake_global_bin/digger"* ]]
+	[[ "$output" != *"brew uninstall --force digger"* ]]
 }

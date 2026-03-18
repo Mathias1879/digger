@@ -1,5 +1,5 @@
 #!/bin/bash
-# Project Purge Module (mo purge).
+# Project Purge Module (digger purge).
 # Removes heavy project build artifacts and dependencies.
 set -euo pipefail
 
@@ -12,17 +12,17 @@ fi
 # shellcheck disable=SC1090
 source "$PROJECT_LIB_DIR/purge_shared.sh"
 
-readonly PURGE_TARGETS=("${MOLE_PURGE_TARGETS[@]}")
+readonly PURGE_TARGETS=("${DIGGER_PURGE_TARGETS[@]}")
 # Minimum age in days before considering for cleanup.
 readonly MIN_AGE_DAYS=7
 # Scan depth defaults (relative to search root).
 readonly PURGE_MIN_DEPTH_DEFAULT=1
 readonly PURGE_MAX_DEPTH_DEFAULT=6
 # Search paths (default, can be overridden via config file).
-readonly DEFAULT_PURGE_SEARCH_PATHS=("${MOLE_PURGE_DEFAULT_SEARCH_PATHS[@]}")
+readonly DEFAULT_PURGE_SEARCH_PATHS=("${DIGGER_PURGE_DEFAULT_SEARCH_PATHS[@]}")
 
 # Config file for custom purge paths.
-readonly PURGE_CONFIG_FILE="$HOME/.config/mole/purge_paths"
+readonly PURGE_CONFIG_FILE="$HOME/.config/digger/purge_paths"
 
 # Resolved search paths.
 PURGE_SEARCH_PATHS=()
@@ -30,8 +30,8 @@ PURGE_CATEGORY_FULL_PATHS_ARRAY=()
 
 # Project indicators for container detection.
 # Monorepo indicators (higher priority)
-readonly MONOREPO_INDICATORS=("${MOLE_PURGE_MONOREPO_INDICATORS[@]}")
-readonly PROJECT_INDICATORS=("${MOLE_PURGE_PROJECT_INDICATORS[@]}")
+readonly MONOREPO_INDICATORS=("${DIGGER_PURGE_MONOREPO_INDICATORS[@]}")
+readonly PROJECT_INDICATORS=("${DIGGER_PURGE_PROJECT_INDICATORS[@]}")
 
 # Check if a directory contains projects (directly or in subdirectories).
 is_project_container() {
@@ -109,8 +109,8 @@ save_discovered_paths() {
     ensure_user_dir "$(dirname "$PURGE_CONFIG_FILE")"
 
     cat > "$PURGE_CONFIG_FILE" << 'EOF'
-# Mole Purge Paths - Auto-discovered project directories
-# Edit this file to customize, or run: mo purge --paths
+# Digger Purge Paths - Auto-discovered project directories
+# Edit this file to customize, or run: digger purge --paths
 # Add one path per line (supports ~ for home directory)
 EOF
 
@@ -128,7 +128,7 @@ load_purge_config() {
 
     while IFS= read -r line; do
         [[ -n "$line" ]] && PURGE_SEARCH_PATHS+=("$line")
-    done < <(mole_purge_read_paths_config "$PURGE_CONFIG_FILE")
+    done < <(digger_purge_read_paths_config "$PURGE_CONFIG_FILE")
 
     if [[ ${#PURGE_SEARCH_PATHS[@]} -eq 0 ]]; then
         if [[ -t 1 ]] && [[ -z "${_PURGE_DISCOVERY_SILENT:-}" ]]; then
@@ -208,7 +208,7 @@ compact_purge_menu_path() {
 # This is used to safely allow cleaning direct-child artifacts when
 # users configure a single project directory as a purge search path.
 is_purge_project_root() {
-    mole_purge_is_project_root "$1"
+    digger_purge_is_project_root "$1"
 }
 
 # Args: $1 - path to check
@@ -375,7 +375,7 @@ scan_purge_targets() {
     fi
 
     # Update current scanning path
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/digger"
     echo "$search_path" > "$stats_dir/purge_scanning" 2> /dev/null || true
 
     # Helper to process raw results
@@ -945,7 +945,7 @@ clean_project_artifacts() {
             rm -f "$temp" 2> /dev/null || true
         done
         # Clean up purge scanning file
-        local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+        local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/digger"
         rm -f "$stats_dir/purge_scanning" 2> /dev/null || true
         echo ""
         exit 130
@@ -974,7 +974,7 @@ clean_project_artifacts() {
     done
 
     # Stop the scanning monitor (removes purge_scanning file to signal completion)
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/digger"
     rm -f "$stats_dir/purge_scanning" 2> /dev/null || true
 
     # Give monitor process time to exit and clear its output
@@ -1467,9 +1467,9 @@ clean_project_artifacts() {
 
     # Clean selected items
     echo ""
-    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/mole"
+    local stats_dir="${XDG_CACHE_HOME:-$HOME/.cache}/digger"
     local cleaned_count=0
-    local dry_run_mode="${MOLE_DRY_RUN:-0}"
+    local dry_run_mode="${DIGGER_DRY_RUN:-0}"
     for idx in "${selected_indices[@]}"; do
         local item_path="${item_paths[idx]}"
         local display_item_path
