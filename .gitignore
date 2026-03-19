@@ -60,11 +60,18 @@ cmd/status/status
 /status
 /analyze
 digger-analyze
-# Go binaries
+# Go binaries (excluded on main; included on digger-USB branch via negation below)
 bin/analyze-go
 bin/status-go
 bin/analyze-darwin-*
 bin/status-darwin-*
+# USB branch: include pre-built binaries and arch-selector stubs
+!bin/analyze-go
+!bin/status-go
+!bin/analyze-darwin-arm64
+!bin/analyze-darwin-amd64
+!bin/status-darwin-arm64
+!bin/status-darwin-amd64
 
 # Test artifacts
 tests/tmp-*/

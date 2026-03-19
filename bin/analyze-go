@@ -1,0 +1,19 @@
+#!/bin/bash
+# Arch-selector stub for the analyze Go binary.
+# Picks the correct pre-built binary for the running architecture.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+arch="$(uname -m)"
+if [[ "$arch" == "arm64" ]]; then
+    binary="$SCRIPT_DIR/analyze-darwin-arm64"
+else
+    binary="$SCRIPT_DIR/analyze-darwin-amd64"
+fi
+
+if [[ ! -x "$binary" ]]; then
+    echo "Digger: missing binary $binary" >&2
+    exit 1
+fi
+
+exec "$binary" "$@"
