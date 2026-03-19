@@ -26,17 +26,41 @@
 
 ## Quick Start
 
-**Install via Homebrew**
+**Option 1 — Install script (recommended, no Homebrew required)**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Mathias1879/digger/main/install.sh | bash
+```
+
+This downloads Digger and installs it to `/usr/local/bin/digger`. No Homebrew, no package manager, no dependencies required — just bash and curl, which macOS ships with.
+
+```bash
+# Install a specific version
+curl -fsSL https://raw.githubusercontent.com/Mathias1879/digger/main/install.sh | bash -s 1.30.0
+
+# Install the latest unreleased build from main
+curl -fsSL https://raw.githubusercontent.com/Mathias1879/digger/main/install.sh | bash -s latest
+```
+
+**Option 2 — Manual install (no curl piping)**
+
+If you prefer to inspect the installer before running it:
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/Mathias1879/digger.git ~/digger
+
+# 2. Run the installer from the cloned directory
+bash ~/digger/install.sh
+
+# 3. Optionally remove the cloned folder — Digger is self-contained in /usr/local/bin
+rm -rf ~/digger
+```
+
+**Option 3 — Homebrew**
 
 ```bash
 brew install digger
-```
-
-**Or via script**
-
-```bash
-# Optional args: -s latest for main branch code, -s 1.17.0 for specific version
-curl -fsSL https://raw.githubusercontent.com/Mathias1879/digger/main/install.sh | bash
 ```
 
 > Note: Digger is built for macOS. An experimental Windows version is available in the [windows branch](https://github.com/Mathias1879/digger/tree/windows) for early adopters.
